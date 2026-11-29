@@ -183,7 +183,7 @@ def layout(title, desc, body, prefix, variant, canonical, json_ld=None, noindex=
         for ph in ["+"+PHONE,PHONE,"0"+PHONE[2:]]:
             body=body.replace(ph,"")
     font_link = f'<link rel="preload" href="{prefix}fonts/tajawal-700.woff2" as="font" type="font/woff2" crossorigin>' if DASH_CONFIG.get('font_family','Tajawal')=='Tajawal' else f'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family={esc(DASH_CONFIG.get("font_family","Tajawal"))}:wght@600;700;800;900&display=swap">'
-    share_script = f'<script src="{prefix}sharing.js?v=20261129d" defer></script>' if 'data-share-tools' in body else ''
+    share_script = f'<script src="{prefix}sharing.js?v=20261129e" defer></script>' if 'data-share-tools' in body else ''
     legacy_script = f'<script src="{prefix}legacy.js" defer></script>' if page_cls=='pg-home' else ''
     robots = '<meta name="robots" content="noindex,nofollow">' if noindex else ""
     preview_image = ""
@@ -219,18 +219,18 @@ def layout(title, desc, body, prefix, variant, canonical, json_ld=None, noindex=
 <meta name="theme-color" content="#e9eef7">
 <link rel="manifest" href="{prefix}manifest.json">
 {font_link}
-<link rel="stylesheet" href="{prefix}style.css?v=20261129d">
-<link rel="stylesheet" href="{prefix}menu.css?v=20261129d">
+<link rel="stylesheet" href="{prefix}style.css?v=20261129e">
+<link rel="stylesheet" href="{prefix}menu.css?v=20261129e">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏭</text></svg>">
 {ld}
 </head>
 <body class="{page_cls}" data-variant="{variant}" data-prefix="{prefix}">
 {configured(body)}
 <script>window.JG_CONFIG={json.dumps(({k:v for k,v in DASH_CONFIG.items() if k not in ['whatsapp','followup_template','consent_text','save_failure']} if variant=='cc' else {k:v for k,v in DASH_CONFIG.items() if k not in ['consent_text','save_failure']}),ensure_ascii=False).replace(chr(60),chr(92)+'u003c')};</script>
-<script src="{prefix}app.js?v=20261129d" defer></script>
+<script src="{prefix}app.js?v=20261129e" defer></script>
 {share_script}
 {legacy_script}
-<script src="{prefix}pwa.js?v=20261129d" defer></script>
+<script src="{prefix}pwa.js?v=20261129e" defer></script>
 </body>
 </html>"""
 
@@ -359,6 +359,15 @@ def job_card(j, prefix):
     url = f"{prefix}jobs/{j.get('__jid') or job_id(j)}/"
     cat = "b" if ("بنات" in j.get("الفئة","") and "شباب" in j.get("الفئة","")) else ("g" if "بنات" in j.get("الفئة","") else "m")
     pay = "d" if is_daily(j) else "m"
+    if is_done(j):
+        return f"""<div class="job done" data-cat="{cat}" data-pay="{pay}">
+<div class="ttl"><h3>{esc(jtitle(j))}</h3></div>
+<div class="meta"><span>📍 {esc(city_base(j))}</span><span>👥 {esc(j.get('الفئة'))}</span></div>
+{f'<div class="card-hours">الوردية: {esc(hours)}</div>' if hours else ''}
+{sal_html}
+{benefit_chips(j)}
+<div class="done-badge">✅ مكتملة دلوقتي — التقديم عليها اتقفل</div>
+</div>"""
     return f"""<a class="job" data-cat="{cat}" data-pay="{pay}" href="{url}">
 <div class="ttl"><h3>{esc(jtitle(j))}</h3></div>
 <div class="meta"><span>📍 {esc(city_base(j))}</span><span>👥 {esc(j.get('الفئة'))}</span></div>
@@ -373,6 +382,8 @@ def bottom_bar(prefix, variant, job=None):
     if variant == "cc":
         return ""  # Header and breadcrumbs already provide home navigation.
     if job is not None:
+        if is_done(job):
+            return ""
         if APPLY_FLOW_PAGE and variant == "main":
             return f"""<nav class="bottombar"><a class="btn wa" href="{prefix}jobs/{job.get("__jid") or job_id(job)}/apply/">💬 قدّم دلوقتي</a></nav>"""
         return f"""<nav class="bottombar"><a class="btn wa" href="#apply">💬 قدّم دلوقتي</a></nav>"""
@@ -422,8 +433,9 @@ def sharing_tools(js, variant, title, sharepath=None):
     return f'<details class="share-tools share-prominent" data-share-tools data-link="{esc(sharelink)}" data-title="{esc(title)}" data-records="{payload}" aria-label="النسخ والمشاركة"><summary><span class="share-symbol" aria-hidden="true">⧉</span><span>انسخ وشارك من هنا</span><span class="share-chevron" aria-hidden="true">⌄</span></summary><p class="share-intro">{count} إعلان جاهز للنشر. اختار اللي محتاجه:</p><div class="share-grid"><button type="button" data-share="link"><b>نسخ رابط {scope}</b><small>ابعت اللينك لأي حد</small></button><button type="button" data-share="text"><b>نسخ {unit} كنص</b><small>جاهز للواتساب والجروبات</small></button><button type="button" data-share="image"><b>تجهيز {unit} كصور</b><small>صورة مستقلة لكل وظيفة</small></button><button type="button" data-share="share"><b>مشاركة {unit}</b><small>اختار التطبيق بنفسك</small></button></div><p class="share-help">للصور: دوس تجهيز، وبعدها احفظ الصورة اللي محتاجها.</p><p id="shareStatus" role="status"></p><div id="shareGallery"></div></details>'
 
 
-def build_variant(jobs_open, variant):
-    """يبني نسخة كاملة (رئيسية أو كول سنتر) داخل OUT أو OUT/cc"""
+def build_variant(jobs_open, variant, jobs_done=None):
+    """يبني نسخة كاملة (رئيسية أو كول سنتر) داخل OUT أو OUT/cc — المكتملة تظهر باهتة في آخر صفحة المنطقة بس"""
+    jobs_done = jobs_done or []
     root = OUT if variant == "main" else os.path.join(OUT, "cc")
     noindex = (variant == "cc")
     os.makedirs(root, exist_ok=True)
@@ -440,8 +452,10 @@ def build_variant(jobs_open, variant):
     manifest={"id":"/jobs/apps/cc" if variant=="cc" else "/jobs/apps/main","lang":"ar","dir":"rtl","name":SITE_NAME_CC if variant=="cc" else SITE_NAME,"short_name":"Job Gate CC" if variant=="cc" else "Job Gate","start_url":"./index.html?app="+("cc" if variant=="cc" else "main"),"scope":"./","display":"standalone","background_color":"#e9eef7","theme_color":"#e9eef7","icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png"}]}
     with open(os.path.join(root,"manifest.json"),"w",encoding="utf-8") as mf:json.dump(manifest,mf,ensure_ascii=False)
     order, groups = group_by_city(jobs_open)
+    groups_all = group_by_city(jobs_open + jobs_done)[1]
     for c in order:
         mark_duplicate_titles(groups[c])
+        if c in groups_all: mark_duplicate_titles(groups_all[c])
     n_open = len(jobs_open)
 
     # ---------- index ----------
@@ -476,7 +490,7 @@ def build_variant(jobs_open, variant):
         slug = city_slug(c)
         rdir = os.path.join(root, "regions", slug)
         os.makedirs(rdir, exist_ok=True)
-        cards = "".join(job_card(j, "../../") for j in js)
+        cards = "".join(job_card(j, "../../") for j in sort_jobs(groups_all.get(c, [])))
         body = header("../../", variant)
         body += f"""<div class="wrap"><a class="bc2" href="../../index.html">→ رجوع للرئيسية</a></div>
 <div class="wrap"><div class="sec"><h1>🏭 وظائف مصانع في {esc(c)}</h1><span class="ln"></span><small>{len(js)} وظيفة</small></div></div>
@@ -496,7 +510,7 @@ def build_variant(jobs_open, variant):
             f.write(doc)
 
     # ---------- job pages ----------
-    for j in jobs_open:
+    for j in jobs_open + jobs_done:
         build_job_page(j, root, variant, noindex)
         if APPLY_FLOW_PAGE and variant == "main" and not is_done(j):
             build_apply_page(j, root)
@@ -641,15 +655,16 @@ def build_job_page(j, root, variant, noindex):
     body += f'<div id="jobMeta" hidden data-factory="{esc(jtitle(j))}" data-area="{esc(j.get("المنطقة"))}"></div>'
     body += detail_rows(j)
 
+    done = is_done(j)
     cts = parse_contacts(j)
-    if cts and variant == "main":
+    if cts and variant == "main" and not done:
         cbtn = "".join(f'<a class="btn btn-call" href="tel:{esc(c["phone"])}">📞 {esc(c["name"] or "مسؤول التواصل")}<small>{esc(c["phone"])}</small></a>' for c in cts)
         body += f'<div class="wrap"><div class="panel"><h2>📞 كلم مسؤول التواصل</h2>{cbtn}</div></div>'
 
-    if variant == "cc":
+    if variant == "cc" and not done:
         body += """<div class="wrap"><div class="cc-note"><span class="ic">🙋‍♂️</span>
 للتقديم على الوظيفة دي، ارجع للمسؤول اللي بعتلك اللينك ده وهو هيكمّلك إجراءات التقديم فورًا.</div></div>"""
-    else:
+    elif not done:
         wa_direct = wa_apply_link(j)
         age_attrs = (f' data-age-txt="{esc(j.get("السن"))}" data-shift="{esc(hours_only(j.get("الشفت") or ""))}"'
                      f' data-housing="{esc(j.get("السكن"))}" data-transport="{esc(j.get("المواصلات"))}" data-notice="{esc(transport_notice(j))}"'
@@ -683,7 +698,10 @@ def build_job_page(j, root, variant, noindex):
         else:
             body += '<div class="wrap"><a class="btn btn-wa" href="#apply" data-reveal="#apply"><span class="waic">💬</span> قدّم دلوقتي</a>' + form_panel + copy_btn + '</div>'
 
-    tool='<div class="wrap">'+sharing_tools([j],variant,jtitle(j))+'</div>'
+    if done:
+        tool='<div class="wrap"><div class="done-banner">✅ الوظيفة دي مكتملة دلوقتي والتقديم عليها اتقفل.<br><a href="'+prefix+'index.html">شوف باقي الوظايف المفتوحة من هنا</a></div></div>'
+    else:
+        tool='<div class="wrap">'+sharing_tools([j],variant,jtitle(j))+'</div>'
     body=body.replace('</header>','</header>'+tool,1)
     body += footer()
     body += bottom_bar(prefix, variant, job=j)
@@ -995,9 +1013,9 @@ document.addEventListener("click",function(e){
     legacy_cc={"id":"/jobs/apps/cc","name":"Job Gate CC","short_name":"Job Gate CC","start_url":"./cc/index.html?app=cc","scope":"./cc/","display":"standalone","icons":[{"src":"cc/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"cc/icon-512.png","sizes":"512x512","type":"image/png"}]}
     with open(os.path.join(OUT,"manifest-cc.json"),"w",encoding="utf-8") as f:json.dump(legacy_cc,f,ensure_ascii=False)
     # Network-first caching replaces the old worker and labels offline copies.
-    sw = r"""const CACHE='jobgate-v31-'+new URL(self.registration.scope).pathname;
+    sw = r"""const CACHE='jobgate-v32-'+new URL(self.registration.scope).pathname;
 self.addEventListener('install',()=>self.skipWaiting());
-self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k!==CACHE&& !k.startsWith('jobgate-v31-'))await caches.delete(k);await self.clients.claim()})()));
+self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k!==CACHE&& !k.startsWith('jobgate-v32-'))await caches.delete(k);await self.clients.claim()})()));
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==self.location.origin)return;
 e.respondWith((async()=>{const c=await caches.open(CACHE);const asset=/\.(?:woff2|png|webp|css|js)$/.test(new URL(e.request.url).pathname);if(asset){const cached=await c.match(e.request);if(cached)return cached}try{const r=await fetch(e.request,{cache:"no-cache"});if(r.ok){await c.put(e.request,r.clone())}return r}catch(_){const saved=await c.match(e.request);if(saved)return saved;return new Response('<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>الاتصال بالإنترنت</title><body style="font:20px Tahoma;padding:32px;background:#F2F5F8;color:#0E5A40"><h1>أنت مش متصل بالنت</h1><p>الصفحة دي مش محفوظة. اتصل بالنت وحدّث الصفحة.</p></body></html>',{headers:{'Content-Type':'text/html;charset=utf-8'}})}})())});"""
     with open(os.path.join(OUT, "sw.js"), "w", encoding="utf-8") as f:f.write(sw)
@@ -1106,7 +1124,8 @@ def main():
         csv_text = fetch_csv("الوظائف")
     jobs = load_jobs(csv_text)
     open_jobs = [j for j in visible_jobs(jobs) if not is_done(j)]
-    assign_ids(open_jobs)
+    done_jobs = [j for j in visible_jobs(jobs) if is_done(j)]
+    assign_ids(open_jobs + done_jobs)
     print("rows:", len(jobs), "visible:", len(visible_jobs(jobs)), "open:", len(open_jobs))
     os.makedirs(OUT, exist_ok=True)
     write_static_files()
@@ -1116,8 +1135,8 @@ def main():
     for old, target in [("callcenter.html","cc/"),("marketing.html","cc-jobs/")]:
         with open(os.path.join(OUT,old),"w",encoding="utf-8") as f:
             f.write(f'<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>location.replace("{target}"+location.search+location.hash)</script><title>بوابة الوظايف</title><a href="{target}">افتح الصفحة</a></html>')
-    build_variant(open_jobs, "main")
-    build_variant(open_jobs, "cc")
+    build_variant(open_jobs, "main", done_jobs)
+    build_variant(open_jobs, "cc", done_jobs)
     write_compact_preview_trial()
     route_data=[{"name":j.get("المصنع"),"id":j["__jid"],"area":j.get("المنطقة"),"region":city_slug(city_of(j)),"legacyIndex":i} for i,j in enumerate(visible_jobs(jobs)) if j in open_jobs]
     route_script="""(function(){var rows=__DATA__,q=new URLSearchParams(location.search),base=document.body.getAttribute('data-prefix')||'',cc=location.pathname.indexOf('/cc/')>=0,raw=location.hash,match=null;function hid(n){var h=5381;for(var c of String(n))h=((h<<5)+h+c.charCodeAt(0))>>>0;return h.toString(36)}if(q.get('j'))match=rows.find(function(j){return hid(j.name)===q.get('j')});if(raw.indexOf('#f=')===0){try{var name=decodeURIComponent(raw.slice(3));match=rows.find(function(j){return j.name===name})}catch(e){}}var m=raw.match(/^#job(\d+)$/);if(m&&!match)match=rows.find(function(j){return j.legacyIndex===+m[1]});if(!match&&q.get('area')){var ar=rows.find(function(j){return j.area===q.get('area')});if(ar){location.replace(base+'regions/'+ar.region+'/');return}}if(match){var src=q.get('src');location.replace(base+'jobs/'+match.id+'/'+(src?'?src='+encodeURIComponent(src):''))}})();""".replace('__DATA__',json.dumps(route_data,ensure_ascii=False))
