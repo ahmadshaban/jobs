@@ -39,7 +39,7 @@ html body .drawer .d-head button{order:-1;width:44px!important;height:44px!impor
    visible, dimmed by the scrim. Compact by design: height is exactly what
    the content needs (never stretched), with tightened paddings and item
    heights so the panel covers only the top ~40-50% at most. */
-html body .drawer{left:0!important;right:0!important;top:0!important;bottom:auto!important;width:100%!important;max-width:100%!important;max-height:70vh!important;height:auto!important;border-radius:0 0 20px 20px!important;transform:translateY(-105%)!important;transition:transform 220ms ease,visibility 220ms!important;box-shadow:0 8px 24px #0a2e2233!important;padding:10px!important}
+html body .drawer{left:0!important;right:0!important;top:0!important;bottom:auto!important;width:100%!important;max-width:100%!important;max-height:80vh!important;height:auto!important;border-radius:0 0 20px 20px!important;transform:translateY(-105%)!important;transition:transform 220ms ease,visibility 220ms!important;box-shadow:0 8px 24px #0a2e2233!important;padding:10px 10px 0!important}
 html body .drawer.open{transform:translateY(0)!important}
 html body .drawer .d-head{margin:0 0 8px!important;padding:0 0 8px!important}
 html body .drawer .d-link{min-height:38px!important;padding:7px 10px!important;margin:2px 0!important}
@@ -52,6 +52,6 @@ html body .drawer .menu-heading,html body .drawer .admin-menu-group h2{margin:3p
 /* Variant E — pull mark at the bottom edge (Ahmed: like the phone notification
    shade): a centered dash + a round X below the admin section; drag the dash
    up to pull the curtain closed. */
-html body .drawer .drawer-grab-close{order:21;align-self:center;flex-shrink:0;width:34px!important;height:34px!important;min-width:34px!important;border:1px solid #ffffff40!important;border-radius:50%!important;background:#ffffff12!important;color:#fff!important;font-size:15px!important;line-height:1!important;margin:8px 0 4px!important;cursor:pointer!important}
-html body .drawer .drawer-grab{order:22;align-self:stretch;flex-shrink:0;margin:0 -10px -10px!important;padding:10px 0 8px!important;cursor:grab;touch-action:none}
+html body .drawer .drawer-grab-close{order:21;align-self:center;flex-shrink:0;width:34px!important;height:34px!important;min-width:34px!important;border:1px solid #ffffff40!important;border-radius:50%!important;background:#0E5A40!important;color:#fff!important;font-size:15px!important;line-height:1!important;margin:8px 0 4px!important;cursor:pointer!important;position:sticky!important;bottom:23px!important;z-index:2!important}
+html body .drawer .drawer-grab{order:22;align-self:stretch;flex-shrink:0;margin:0 -10px 0!important;padding:10px 0 8px!important;cursor:grab;touch-action:none;position:sticky!important;bottom:0!important;z-index:2!important;background:linear-gradient(160deg,#0E5A40 0%,#0A4532 100%)!important}
 html body .drawer .drawer-grab span{display:block;width:40px;height:5px;border-radius:3px;background:#ffffff8c;margin:0 auto}
