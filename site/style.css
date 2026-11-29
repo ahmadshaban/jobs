@@ -410,3 +410,6 @@ html.home-exit-lock,html.home-exit-lock body{overflow:hidden}
 /* سطر الخصوصية تحت خانة رقم الواتساب (التعديل #14): نفس ستايل الـ hint الباهت،
    لكن بكلاس خاص لأنه صفحة التقديم بتخفي كل الـ .hint بقاعدة body.pg-apply .field .hint{display:none} */
 body.pg-apply .field .privacy-hint{display:block;font-size:12px;color:#5b6c80;font-weight:700;margin-top:5px;line-height:1.6}
+
+/* برواز واضح بلون مميز حول لوحة المشاركة كاملة */
+.share-prominent,body .share-prominent{border:2px solid #0E5A40!important;border-radius:14px!important}
