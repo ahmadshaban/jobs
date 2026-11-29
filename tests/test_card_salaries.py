@@ -6,10 +6,10 @@ from build import card_salary_html, card_hours_label
 class CardSalaryTests(unittest.TestCase):
  def test_single_shift_26_only(self):
   html=card_salary_html({'الورديات':'8 ساعات | 26 يوم: 8000 ج'})
-  self.assertIn('8000 ج',html);self.assertIn('26 يوم عمل',html)
+  self.assertIn('8,000 ج',html);self.assertIn('26 يوم عمل',html)
  def test_single_shift_both_cycles(self):
   html=card_salary_html({'الورديات':'12 ساعة | 30 يوم: 10500 ج | 26 يوم: 7500 ج'})
-  self.assertIn('10500 ج',html);self.assertIn('7500 ج',html)
+  self.assertIn('10,500 ج',html);self.assertIn('7,500 ج',html)
  def test_multiple_uses_highest_available_not_completed(self):
   html=card_salary_html({'الورديات':'8 ساعات | 30 يوم: 19000 ج | مكتمل\n12 ساعة | 30 يوم: 10.000 ج\n16 ساعة | 30 يوم: 14,100 ج'})
   self.assertIn('14,100',html);self.assertNotIn('19,000',html)

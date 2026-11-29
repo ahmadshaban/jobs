@@ -93,10 +93,47 @@ def age_range(j):
             return lo, hi
     return None
 
+def form_limits_text(j):
+    """نص حدود الوظيفة للفورم (الفئة + السن) من بيانات الشيت الحقيقية؛ '' لو مفيش أي حد."""
+    parts = []
+    cat = (j.get("الفئة") or "").strip()
+    if cat:
+        parts.append(f"{cat} فقط")
+    ar = age_range(j)
+    if ar:
+        parts.append(f"من {ar[0]} لـ {ar[1]} سنة")
+    return " • ".join(parts)
+
 def salary_line(j):
     p = pays(j)
     if p: return " | ".join(f"{t}: {v}" for t, v in p)
     return j.get("المرتب") or ""
+
+_AR_DIGITS = "٠١٢٣٤٥٦٧٨٩"
+_NUM_RE = re.compile(r"\d[\d.,]*")
+_UNIT_RE = re.compile(r"\s*(?:ج\s*\.?\s*م\s*\.?|جنيه)\b")
+
+def fmt_sal(s):
+    """وحّد شكل المرتب: '10,000 ج' — أرقام إنجليزية + فاصلة آلاف + 'ج'.
+    القيمة والمعنى زي ما هما؛ بس الشكل بيتوحّد. الوصف اللي بعد المرتب
+    ('بالحافز'، 'يوميًا'، 'ع 30 يوم'...) بيفضل زي ما هو."""
+    s = str(s or "").strip()
+    if not s:
+        return s
+    s = s.replace(" في الشهر", "")
+    s = "".join(str(_AR_DIGITS.index(c)) if c in _AR_DIGITS else c for c in s)
+    def fmt_num(m):
+        raw = m.group(0).replace(",", "").replace(".", "")
+        try:
+            return f"{int(raw):,}"
+        except ValueError:
+            return m.group(0)
+    s = _NUM_RE.sub(fmt_num, s)
+    s = _UNIT_RE.sub(" ج", s)
+    m = re.search(r"\d[\d,]*", s)
+    if m and "ج" not in s:
+        s = s[:m.end()] + " ج " + s[m.end():]
+    return re.sub(r"\s+", " ", s).strip()
 
 def best_salary_num(j):
     n = pay_score(j)
@@ -108,6 +145,27 @@ def tags_html(j):
     if is_urgent(j): t.append('<span class="tag hot">🔥 الأكثر تقديمًا</span>')
     if is_new(j, TODAY): t.append('<span class="tag new">✨ جديد</span>')
     return '<div class="tags">' + "".join(t) + '</div>' if t else ""
+
+def benefit_chips(j):
+    """شيبس المزايا على كارت الوظيفة — بس من بيانات الشيت الحقيقية لكل مصنع.
+    سكن: يظهر بس لو قيمة (السكن) إيجابية (مش 'بدون سكن' / 'غير متوفر').
+    مواصلات: يظهر بس لو فيه قيمة في (المواصلات) — كل القيم الحالية مواصلات
+    داخلية من السكن للمصنع، فالاسم 'مواصلات داخلية'.
+    وجبة: تظهر بس لو قيمة (وجبة) إيجابية (مش 'غير متوفر').
+    التأمينات: متعمد مش بتظهر — 39 من 42 وظيفة مفيهاش أي بيانات تأمين في
+    الشيت، والـ 3 اللي فيهم مكتوب 'من تالت شهر' / 'بعد 3 شهور' (يعني تأمين
+    مؤجل مش ميزة حالية)، فمفيش شريحة تأمين حقيقية نقدر نعرضها."""
+    chips = []
+    house = (j.get("السكن") or "").strip()
+    if house and not re.search(r"بدون|غير متوفر|غير متاح", house):
+        chips.append('<span class="bchip">🏠 سكن</span>')
+    trans = (j.get("المواصلات") or "").strip()
+    if trans and not re.search(r"لا يوجد|بدون|غير متوفر|غير متاح", trans):
+        chips.append('<span class="bchip">🚌 مواصلات داخلية</span>')
+    meal = (j.get("وجبة") or "").strip()
+    if meal and not re.search(r"غير متوفر", meal):
+        chips.append('<span class="bchip">🍽️ وجبة</span>')
+    return '<div class="benefits">' + "".join(chips) + '</div>' if chips else ""
 
 def wa_apply_link(j, shifts_line=None):
     """لينك واتساب جاهز برسالة فيها بيانات الوظيفة (الفورم يكمّل الاسم والسن والرقم)."""
@@ -184,8 +242,8 @@ def header(prefix, variant):
         import urllib.parse
         question = urllib.parse.quote(DASH_CONFIG.get("question_template","السلام عليكم، عندي استفسار بخصوص الوظايف").replace("{company}",DASH_CONFIG.get("company_name","")))
         drawer_links = f"""<a class="d-link contact-button" href="{prefix}cc-jobs/"><svg class="contact-logo" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 4a10 10 0 0 0-10 10v2h3v-2a7 7 0 0 1 14 0v2h3v-2A10 10 0 0 0 16 4Z"/><path fill="currentColor" d="M4 15h6v9H7a3 3 0 0 1-3-3v-6Z"/><path fill="currentColor" d="M22 15h6v6a3 3 0 0 1-3 3h-3v-9Z"/><path fill="currentColor" d="M26 21v2a4 4 0 0 1-4 4h-3v-2h3a2 2 0 0 0 2-2v-2Z"/><circle fill="currentColor" cx="16.5" cy="26" r="2.2"/></svg><span>كول سنتر تسويق وظائف<small class="menu-apply-hint">(دوس هنا للتفاصيل وطرق التقديم)</small></span></a><div class="d-sep"></div>
-<a class="d-link d-whatsapp contact-button" href="https://wa.me/{PHONE}?text={question}" rel="nofollow"><svg class="contact-logo" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 2a14 14 0 0 0-12 21L2 30l7-2A14 14 0 1 0 16 2Z"/><path fill="#173f84" d="m10 8 3 5-2 2c2 3 3 4 6 5l2-2 5 3c-1 4-4 4-7 3-6-2-10-6-11-11 0-3 1-4 4-5Z"/></svg><span>واتساب للتواصل</span></a>
-<a class="d-link contact-button" href="https://www.facebook.com/share/1Kba7Asbx9/" target="_blank" rel="noopener"><svg class="contact-logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor"/><path fill="#173f84" d="M18 29V18h4l1-5h-5v-2c0-2 1-3 3-3h2V4h-4c-5 0-7 3-7 7v2H9v5h3v11Z"/></svg><span>تابعنا على فيسبوك</span></a><div class="d-sep"></div>
+<a class="d-link d-whatsapp contact-button" href="https://wa.me/{PHONE}?text={question}" rel="nofollow"><svg class="contact-logo" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 2a14 14 0 0 0-12 21L2 30l7-2A14 14 0 1 0 16 2Z"/><path fill="#0A4532" d="m10 8 3 5-2 2c2 3 3 4 6 5l2-2 5 3c-1 4-4 4-7 3-6-2-10-6-11-11 0-3 1-4 4-5Z"/></svg><span>واتساب للتواصل</span></a>
+<a class="d-link contact-button" href="https://www.facebook.com/share/1Kba7Asbx9/" target="_blank" rel="noopener"><svg class="contact-logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor"/><path fill="#0A4532" d="M18 29V18h4l1-5h-5v-2c0-2 1-3 3-3h2V4h-4c-5 0-7 3-7 7v2H9v5h3v11Z"/></svg><span>تابعنا على فيسبوك</span></a><div class="d-sep"></div>
 <section class="public-admin-links" aria-label="الإدارة"><div class="menu-heading">الإدارة، دخول بكلمة السر</div>
 <a class="d-link" href="{prefix}stats.html">📊 الإحصائيات 🔒</a>
 <a class="d-link" href="{prefix}admin.html">⚙️ لوحة الإدارة 🔒</a></section>
@@ -199,6 +257,8 @@ def header(prefix, variant):
 <nav class="drawer" id="drawer" aria-label="القايمة">
 <div class="d-head"><span>🏭 {esc(name)}</span><button type="button" id="drawerClose" aria-label="قفل">✕</button></div>
 {f'<a class="d-link" href="{home}">🏠 الوظائف</a>' if variant != 'cc' else (f'<a class="d-link" href="{home}">🏠 الرئيسية</a>' if prefix else '')}{drawer_links}
+<button type="button" class="drawer-grab-close" id="drawerGrabClose" aria-label="قفل">✕</button>
+<div class="drawer-grab" id="drawerGrab" aria-hidden="true"><span></span></div>
 </nav>"""
 
 def intro_strip():
@@ -245,10 +305,10 @@ def card_salary_html(j):
         label = "30 يوم عمل" if sh["p30"] else "26 يوم عمل"
     if not main:
         return ""
-    result = '<div class="sal"><b>'+esc(main.replace(" في الشهر", ""))+'</b>'
+    result = '<div class="sal"><b>'+esc(fmt_sal(main))+'</b>'
     result += '<small>'+esc(label)+'</small>'
     if alt:
-        result += '<small>أو '+esc(alt.replace(" في الشهر", ""))+' (26 يوم + 4 إجازة)</small>'
+        result += '<small>أو '+esc(fmt_sal(alt))+' (26 يوم + 4 إجازة)</small>'
     return result+'</div>'
 
 def jtitle(j):
@@ -304,6 +364,7 @@ def job_card(j, prefix):
 <div class="meta"><span>📍 {esc(city_base(j))}</span><span>👥 {esc(j.get('الفئة'))}</span></div>
 {f'<div class="card-hours">الوردية: {esc(hours)}</div>' if hours else ''}
 {sal_html}
+{benefit_chips(j)}
 {tags_html(j)}
 <div class="apply-hint">💬 دوس هنا تشوف التفاصيل وتقدّم <span class="chev">‹</span></div>
 </a>"""
@@ -323,9 +384,10 @@ def footer():
 <div class="livenote">بنضيف وظايف جديدة باستمرار</div></footer>"""
 
 def segpay_filter():
-    return """<div class="wrap"><div class="segpay-h">💳 اختار نظام القبض عشان تشوف الوظائف</div><div class="seg segpay" id="segpay">
-<button type="button" data-pay="m">🗓️ قبض شهري<span class="tap-hint">دوس هنا ⬇</span></button>
-<button type="button" data-pay="d">💵 قبض يومي<small class="paysub">(بدون سكن)</small><span class="tap-hint">دوس هنا ⬇</span></button>
+    return """<div class="wrap"><div class="segpay-h">💳 نظام القبض</div><div class="seg segpay" id="segpay">
+<button type="button" data-pay="all" class="on">👥 الكل</button>
+<button type="button" data-pay="m">🗓️ قبض شهري</button>
+<button type="button" data-pay="d">💵 قبض يومي</button>
 </div><div class="segpay-list-h" id="segpayListH" hidden></div></div>"""
 
 def seg_filter():
@@ -499,6 +561,8 @@ def build_apply_page(j, root, prefix_depth="../../"):
                  f' data-notes="{esc(j.get("ملاحظات"))}"')
     ar3 = age_range(j)
     age_hint2 = f"السن المطلوب في الوظيفة دي: من {ar3[0]} لـ {ar3[1]} سنة" if ar3 else "اكتب سنك بالأرقام"
+    limits_txt = form_limits_text(j)
+    limits_html = f'<p class="limits-line">👥 {esc(limits_txt)}</p>' if limits_txt else ""
     body = header(prefix, "main")
     body += f'<div class="wrap"><a class="form-close" href="../" aria-label="قفل التقديم والرجوع للوظيفة">✕</a><a class="bc2" href="../">→ رجوع للوظيفة</a></div>'
     body += f'<div class="wrap"><div class="hero-plain"><h1>💬 قدّم على {esc(jtitle(j))}</h1><div class="sub2">{esc(city)} — املى بياناتك وأكّد مرة واحدة</div></div></div>'
@@ -515,9 +579,10 @@ def build_apply_page(j, root, prefix_depth="../../"):
         body += f'<div class="wrap"><div class="panel"><h2>🕒 1) اختار الوردية</h2><div class="shift-pick" id="shiftPick">{opts}</div><div class="err" id="e_s"></div></div></div>'
     body += f"""<div class="wrap"><div class="apply-panel" id="apply">
 <h2>📝 بياناتك</h2>
+{limits_html}
 <div class="field"><label for="f_n">👤 اسمك ثلاثي<em class="req">*</em></label><div class="err" id="e_n"></div><input id="f_n" autocomplete="name" placeholder="مثال: محمد أحمد علي"><small class="hint">اكتب اسمك ثلاثي زي البطاقة</small></div>
 <div class="field"><label for="f_a">🔢 سنك<em class="req">*</em></label><div class="err" id="e_a"></div><input id="f_a" inputmode="numeric" maxlength="2" placeholder="مثال: 25"><small class="hint">{age_hint2}</small></div>
-<div class="field"><label for="f_t">📲 رقم الواتساب<em class="req">*</em></label><div class="err" id="e_t"></div><input id="f_t" type="tel" inputmode="tel" maxlength="15" placeholder="01XXXXXXXXX"><small class="hint">اكتب رقم فيه واتساب</small></div>
+<div class="field"><label for="f_t">📲 رقم الواتساب<em class="req">*</em></label><div class="err" id="e_t"></div><input id="f_t" type="tel" inputmode="tel" maxlength="15" placeholder="01XXXXXXXXX"><small class="hint">اكتب رقم فيه واتساب</small><small class="hint privacy-hint">🔒 رقمك هيستخدم للتواصل بخصوص الوظيفة بس، ومش هيتشارك مع حد</small></div>
 
 <p class="same-day-note">ملاحظة: المقابلة واستلام الشغل في نفس اليوم، مش مضطر تروح وترجع تاني.</p>
 {transport_form_notice(j)}
@@ -544,8 +609,8 @@ def build_job_page(j, root, variant, noindex):
     shifts = parse_shifts(j.get("الورديات") or "")
     multi = bool(shifts)
     p = pays(j)
-    main_sal = (p[0][1] if p else (j.get("المرتب") or "")).replace(" في الشهر", "")
-    alt_sal = (p[1][1] if len(p) > 1 else "").replace(" في الشهر", "")
+    main_sal = fmt_sal(p[0][1] if p else (j.get("المرتب") or ""))
+    alt_sal = fmt_sal(p[1][1] if len(p) > 1 else "")
 
     chips = f'<span class="chip">📍 {esc(j.get("المنطقة"))}</span><span class="chip">👥 {esc(j.get("الفئة"))}</span>'
     if j.get("الشفت") and not multi:
@@ -590,15 +655,18 @@ def build_job_page(j, root, variant, noindex):
                      f' data-notes="{esc(j.get("ملاحظات"))}"')
         ar2 = age_range(j)
         age_hint = f"السن المطلوب في الوظيفة دي: من {ar2[0]} لـ {ar2[1]} سنة" if ar2 else "اكتب سنك بالأرقام"
+        limits_txt = form_limits_text(j)
+        limits_html = f'<p class="limits-line">👥 {esc(limits_txt)}</p>' if limits_txt else ""
         ap_cls = "apply-panel" if SHOW_APPLY_FORM else "apply-panel hidden"
         form_panel = f"""<div class="{ap_cls}" id="apply">
 <h2>💬 قدّم على الوظيفة دي</h2>
 <div class="sub">⏰ التقديم واستلام الشغل في نفس اليوم</div>
+{limits_html}
 <div class="field"><label for="f_n">👤 اسمك ثلاثي<em class="req">*</em></label><input id="f_n" autocomplete="name" placeholder="مثال: محمد أحمد علي"><small class="hint">اكتب اسمك ثلاثي زي البطاقة</small></div>
 <div class="err" id="e_n"></div>
 <div class="field"><label for="f_a">🔢 سنك<em class="req">*</em></label><input id="f_a" inputmode="numeric" maxlength="2" placeholder="مثال: 25"><small class="hint">{age_hint}</small></div>
 <div class="err" id="e_a"></div>
-<div class="field"><label for="f_t">📲 رقم الواتساب<em class="req">*</em></label><input id="f_t" type="tel" inputmode="tel" maxlength="15" placeholder="01XXXXXXXXX"><small class="hint">اكتب رقم فيه واتساب</small></div>
+<div class="field"><label for="f_t">📲 رقم الواتساب<em class="req">*</em></label><input id="f_t" type="tel" inputmode="tel" maxlength="15" placeholder="01XXXXXXXXX"><small class="hint">اكتب رقم فيه واتساب</small><small class="hint privacy-hint">🔒 رقمك هيستخدم للتواصل بخصوص الوظيفة بس، ومش هيتشارك مع حد</small></div>
 <div class="err" id="e_t"></div>
 {transport_form_notice(j)}
 <a class="btn btn-wa" id="applyBtn" href="{esc(wa_direct)}" rel="nofollow"
@@ -698,27 +766,13 @@ if(seg){
 }
 var segpay=document.getElementById("segpay");
 if(segpay){
- var jobsBox=document.getElementById("jobs");
- if(jobsBox)jobsBox.style.display="none";
- if(seg)seg.parentElement.style.display="none";
- var hint=document.querySelector(".scrollhint");if(hint)hint.style.display="none";
  segpay.querySelectorAll("button").forEach(function(b){
   b.addEventListener("click",function(){
    segpay.querySelectorAll("button").forEach(function(x){x.classList.remove("on")});
    b.classList.add("on");
    segF.pay=b.getAttribute("data-pay");
-   if(jobsBox)jobsBox.style.display="";
-   if(seg)seg.parentElement.style.display="";
-   var hint2=document.querySelector(".scrollhint");if(hint2)hint2.style.display="";
    var lh=document.getElementById("segpayListH");
-   if(lh){lh.textContent=b.getAttribute("data-pay")==="d"?"🏭 وظائف القبض اليومي (بدون سكن)":"🏭 وظائف القبض الشهري";lh.hidden=false}
-   if(jobsBox){
-    var topBar=document.querySelector(".top");
-    var off=(topBar?topBar.offsetHeight:0)+10;
-    var sy0=window.pageYOffset||document.documentElement.scrollTop||0;
-    var yy=jobsBox.getBoundingClientRect().top+sy0-off;
-    window.scrollTo({top:yy>0?yy:0,behavior:"smooth"});
-   }
+   if(lh){var p=b.getAttribute("data-pay");if(p==="all"){lh.hidden=true}else{lh.textContent=p==="d"?"🏭 وظائف القبض اليومي (بدون سكن)":"🏭 وظائف القبض الشهري";lh.hidden=false}}
    segApply();
   });
  });
@@ -881,8 +935,15 @@ if(cad){cad.addEventListener("click",function(){
  function setD(o){if(!dr)return;dr.classList.toggle("open",o);sc.classList.toggle("open",o);document.body.classList.toggle("menu-open",o);mb.setAttribute("aria-expanded",o?"true":"false");dr.setAttribute("aria-hidden",o?"false":"true");if(o)dc.focus();else mb.focus()}
  function openD(){if(dr.classList.contains("open"))return;history.pushState(Object.assign({},history.state,{jgMenu:true}),"",location.href);setD(true)}
  function closeD(){if(!dr.classList.contains("open"))return;if(history.state&&history.state.jgMenu)history.back();else setD(false)}
- if(mb){mb.setAttribute("aria-expanded","false");mb.addEventListener("click",openD)}
+ if(mb){mb.setAttribute("aria-expanded","false");mb.addEventListener("click",function(){if(dr.classList.contains("open"))closeD();else openD()})}
  if(dc)dc.addEventListener("click",closeD);
+ var gb=document.getElementById("drawerGrab"),gx=document.getElementById("drawerGrabClose");
+ if(gx)gx.addEventListener("click",closeD);
+ if(gb){var gsY=0,gdY=0,gdrag=false;
+ gb.addEventListener("pointerdown",function(e){if(!dr.classList.contains("open"))return;gdrag=true;gsY=e.clientY;gdY=0;dr.style.setProperty("transition","none","important");try{gb.setPointerCapture(e.pointerId)}catch(_){}});
+ gb.addEventListener("pointermove",function(e){if(!gdrag)return;gdY=e.clientY-gsY;if(gdY<0)dr.style.setProperty("transform","translateY("+gdY+"px)","important");});
+ var gend=function(){if(!gdrag)return;gdrag=false;dr.style.removeProperty("transition");dr.style.removeProperty("transform");if(gdY<-50)closeD();};
+ gb.addEventListener("pointerup",gend);gb.addEventListener("pointercancel",gend);}
  if(sc)sc.addEventListener("click",closeD);
  window.addEventListener("popstate",function(e){setD(!!(e.state&&e.state.jgMenu))});
  window.addEventListener("pageshow",function(){setD(!!(history.state&&history.state.jgMenu))});

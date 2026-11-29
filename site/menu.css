@@ -1,34 +1,57 @@
 /* Shared compact right drawer. Navigation labels and destinations stay unchanged. */
-html body .drawer{box-sizing:border-box;inset-inline-end:auto!important;left:auto!important;right:-290px!important;width:280px!important;max-width:84vw!important;padding:14px!important;border:0!important;border-radius:14px 0 0 14px!important;background:#173f84!important;color:#fff!important;box-shadow:-5px 0 24px #12233d33!important;overflow-y:auto;display:flex;flex-direction:column;visibility:hidden;transition:right 150ms ease,visibility 150ms!important}
+html body .drawer{box-sizing:border-box;inset-inline-end:auto!important;left:auto!important;right:-290px!important;width:280px!important;max-width:84vw!important;padding:14px!important;border:0!important;border-radius:14px 0 0 14px!important;background:linear-gradient(160deg,#0E5A40 0%,#0A4532 100%)!important;color:#fff!important;box-shadow:-5px 0 24px #0a2e2233!important;overflow-y:auto;display:flex;flex-direction:column;visibility:hidden;transition:right 150ms ease,visibility 150ms!important}
 html body .drawer.open{right:0!important;visibility:visible}
 html body .drawer .d-head{display:flex;align-items:center;gap:8px;color:#fff!important;font-size:17px!important;margin:0 0 12px!important;padding:0 0 12px!important;border-bottom:1px solid #ffffff30!important;flex-shrink:0}
 html body .drawer .d-head button{width:34px!important;height:34px!important;min-width:34px;border:1px solid #ffffff40!important;border-radius:50%!important;background:#ffffff12!important;color:white!important;font-size:17px!important}
 html body .drawer .d-link,html body .drawer .d-link.d-whatsapp{box-sizing:border-box;display:flex;align-items:center;align-self:stretch!important;width:100%!important;min-height:44px!important;margin:3px 0!important;padding:9px 10px!important;border:1px solid #ffffff20!important;border-radius:10px!important;background:#ffffff0e!important;color:#fff!important;font:700 13px/1.65 Tajawal,Arial,sans-serif!important;text-align:right;flex-shrink:0;cursor:pointer}
-html body .drawer>a.d-link:first-of-type{background:white!important;color:#173f84!important;border-color:white!important}
-html body .drawer .d-link:hover,html body .drawer .d-link:focus-visible{background:#ffffff24!important;color:#fff!important;outline:2px solid #b4d0fb;outline-offset:1px}
-html body .drawer>a.d-link:first-of-type:hover{background:#e8f0ff!important;color:#173f84!important}
+html body .drawer>a.d-link:first-of-type{background:white!important;color:#0A4532!important;border-color:white!important}
+html body .drawer .d-link:hover,html body .drawer .d-link:focus-visible{background:#ffffff24!important;color:#fff!important;outline:2px solid #BFE3D2;outline-offset:1px}
+html body .drawer>a.d-link:first-of-type:hover{background:#E3F3EC!important;color:#0A4532!important}
 html body .drawer .d-sep{display:block;height:1px;background:#ffffff2e;margin:8px 6px;flex-shrink:0}
 html body .drawer .public-admin-links{order:20;margin-top:auto!important;padding-top:12px!important;border-top:1px solid #ffffff30!important}
 html body .drawer .public-admin-links .d-link{border:0!important;background:none!important;min-height:40px!important;margin:0!important;padding:7px 4px!important;font-size:12px!important}
-html body .drawer .menu-heading,html body .drawer .admin-menu-group h2{font-size:11px!important;color:#c5d7f3!important;margin:5px 4px 7px!important}
-html body .drawer button[data-install-app]{order:10;margin:14px 0 3px!important;border:0!important;background:#dceaff!important;color:#173f84!important;min-height:44px!important;gap:10px!important}
-html body .drawer button[data-install-app] .contact-logo{color:#173f84}
+html body .drawer .menu-heading,html body .drawer .admin-menu-group h2{font-size:11px!important;color:#BFE3D2!important;margin:5px 4px 7px!important}
+html body .drawer button[data-install-app]{order:10;margin:14px 0 3px!important;border:0!important;background:#E3F3EC!important;color:#0A4532!important;min-height:44px!important;gap:10px!important}
+html body .drawer button[data-install-app] .contact-logo{color:#0A4532}
 html body .drawer button[data-install-app] span{flex:1}
 html body .drawer .install-admin-row{margin-top:auto!important;padding-top:12px;border-top:1px solid #ffffff30;flex-shrink:0}
 html body .drawer .install-admin-row button{margin:0!important}
-html body .scrim.open{background:#12233d66!important;backdrop-filter:none!important}
+html body .scrim.open{background:#0a453266!important;backdrop-filter:none!important}
 @media(prefers-reduced-motion:reduce){html body .drawer{transition:none!important}}
 
 /* Branded contact buttons retain clear labels beside each logo. */
 html body .drawer .contact-button{gap:10px!important;min-height:50px!important;padding:10px 12px!important}
 html body .drawer .contact-logo{display:block;width:26px;height:26px;flex:0 0 26px;color:#fff}
-html body .drawer .contact-button span{flex:1}
+html body .drawer .contact-button span{flex:1;min-width:0}
 
 /* Keep the header trigger on the same right edge as its drawer. */
 body .top .menu-btn{order:-3;margin-inline:0}
 body .top .brand{order:-2;margin:0}
 body .top .logo{order:-1}
-html body .drawer .menu-apply-hint{display:table;margin-top:3px;padding:1px 7px;border-radius:5px;background:#dceaff;color:#173f84;font-size:11px;line-height:1.5;white-space:nowrap}
+html body .drawer .menu-apply-hint{display:block;margin-top:3px;padding:1px 7px;border-radius:5px;background:#E3F3EC;color:#0A4532;font-size:11px;line-height:1.5}
 
 /* Existing dismiss X follows the right edge. */
 html body .drawer .d-head button{order:-1;width:44px!important;height:44px!important;min-width:44px!important}
+
+/* Variant E — top curtain (design variant, same green #0E5A40/#0A4532). Like
+   variant D (bottom sheet) but coming down from the top: full-width panel,
+   rounded bottom corners, slides down with translateY; the page below stays
+   visible, dimmed by the scrim. Compact by design: height is exactly what
+   the content needs (never stretched), with tightened paddings and item
+   heights so the panel covers only the top ~40-50% at most. */
+html body .drawer{left:0!important;right:0!important;top:0!important;bottom:auto!important;width:100%!important;max-width:100%!important;max-height:70vh!important;height:auto!important;border-radius:0 0 20px 20px!important;transform:translateY(-105%)!important;transition:transform 220ms ease,visibility 220ms!important;box-shadow:0 8px 24px #0a2e2233!important;padding:10px!important}
+html body .drawer.open{transform:translateY(0)!important}
+html body .drawer .d-head{margin:0 0 8px!important;padding:0 0 8px!important}
+html body .drawer .d-link{min-height:38px!important;padding:7px 10px!important;margin:2px 0!important}
+html body .drawer .contact-button{min-height:40px!important;padding:8px 10px!important}
+html body .drawer .d-sep{margin:5px 6px!important}
+html body .drawer .public-admin-links{padding-top:8px!important}
+html body .drawer .public-admin-links .d-link{min-height:34px!important;padding:5px 4px!important}
+html body .drawer .menu-heading,html body .drawer .admin-menu-group h2{margin:3px 4px 5px!important}
+
+/* Variant E — pull mark at the bottom edge (Ahmed: like the phone notification
+   shade): a centered dash + a round X below the admin section; drag the dash
+   up to pull the curtain closed. */
+html body .drawer .drawer-grab-close{order:21;align-self:center;flex-shrink:0;width:34px!important;height:34px!important;min-width:34px!important;border:1px solid #ffffff40!important;border-radius:50%!important;background:#ffffff12!important;color:#fff!important;font-size:15px!important;line-height:1!important;margin:8px 0 4px!important;cursor:pointer!important}
+html body .drawer .drawer-grab{order:22;align-self:stretch;flex-shrink:0;margin:0 -10px -10px!important;padding:10px 0 8px!important;cursor:grab;touch-action:none}
+html body .drawer .drawer-grab span{display:block;width:40px;height:5px;border-radius:3px;background:#ffffff8c;margin:0 auto}
