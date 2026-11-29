@@ -574,7 +574,7 @@ def build_apply_page(j, root, prefix_depth="../../"):
                 pay_bits = pm.group(0).strip() if pm else ""
             am = re.search(r"سن\s*(\d{2})\s*ل\s*(\d{2})", sh["h"])
             age_b = f' data-alo="{am.group(1)}" data-ahi="{am.group(2)}"' if am else ""
-            opts += f'<button type="button" class="shift-opt{" done" if sh["done"] else ""}" data-h="{esc(hours_only(sh["h"]))}" data-pay="{esc(pay_bits)}"{age_b}{" disabled" if sh["done"] else ""}>{esc(hours_only(sh["h"]))}{" (مكتملة)" if sh["done"] else ""}<small>{esc(pay_bits)}</small></button>'
+            opts += f'<button type="button" class="shift-opt{" done" if sh["done"] else ""}" data-h="{esc(hours_only(sh["h"]))}" data-pay="{esc(pay_bits)}"{age_b}{" disabled" if sh["done"] else ""}>{esc(hours_only(sh["h"]))}{" (مكتملة)" if sh["done"] else ""}<small>{esc(fmt_sal(pay_bits))}</small></button>'
         body += f'<div class="wrap"><div class="panel"><h2>🕒 1) اختار الوردية</h2><div class="shift-pick" id="shiftPick">{opts}</div><div class="err" id="e_s"></div></div></div>'
     body += f"""<div class="wrap"><div class="apply-panel" id="apply">
 <h2>📝 بياناتك</h2>
@@ -634,7 +634,7 @@ def build_job_page(j, root, variant, noindex):
                 pay_bits = pm.group(0).strip() if pm else ""
             am = re.search(r"سن\s*(\d{2})\s*ل\s*(\d{2})", s["h"])
             age_b = f' data-alo="{am.group(1)}" data-ahi="{am.group(2)}"' if am else ""
-            opts += f'<button type="button" class="shift-opt{" done" if s["done"] else ""}" data-h="{esc(hours_only(s["h"]))}" data-pay="{esc(pay_bits)}"{age_b}{" disabled" if s["done"] else ""}>{esc(hours_only(s["h"]))}{" (مكتملة)" if s["done"] else ""}<small>{esc(pay_bits)}</small></button>'
+            opts += f'<button type="button" class="shift-opt{" done" if s["done"] else ""}" data-h="{esc(hours_only(s["h"]))}" data-pay="{esc(pay_bits)}"{age_b}{" disabled" if s["done"] else ""}>{esc(hours_only(s["h"]))}{" (مكتملة)" if s["done"] else ""}<small>{esc(fmt_sal(pay_bits))}</small></button>'
         body += f'<div class="panel"><h2>🕒 اختار الوردية اللي تناسبك</h2><div class="shift-pick" id="shiftPick">{opts}</div><div class="err" id="e_s"></div></div>'
     body += f'<div id="jobMeta" hidden data-factory="{esc(jtitle(j))}" data-area="{esc(j.get("المنطقة"))}"></div>'
     body += detail_rows(j)
