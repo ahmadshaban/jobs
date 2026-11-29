@@ -183,7 +183,7 @@ def layout(title, desc, body, prefix, variant, canonical, json_ld=None, noindex=
         for ph in ["+"+PHONE,PHONE,"0"+PHONE[2:]]:
             body=body.replace(ph,"")
     font_link = f'<link rel="preload" href="{prefix}fonts/tajawal-700.woff2" as="font" type="font/woff2" crossorigin>' if DASH_CONFIG.get('font_family','Tajawal')=='Tajawal' else f'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family={esc(DASH_CONFIG.get("font_family","Tajawal"))}:wght@600;700;800;900&display=swap">'
-    share_script = f'<script src="{prefix}sharing.js?v=20261124a" defer></script>' if 'data-share-tools' in body else ''
+    share_script = f'<script src="{prefix}sharing.js?v=20261129b" defer></script>' if 'data-share-tools' in body else ''
     legacy_script = f'<script src="{prefix}legacy.js" defer></script>' if page_cls=='pg-home' else ''
     robots = '<meta name="robots" content="noindex,nofollow">' if noindex else ""
     preview_image = ""
@@ -219,18 +219,18 @@ def layout(title, desc, body, prefix, variant, canonical, json_ld=None, noindex=
 <meta name="theme-color" content="#e9eef7">
 <link rel="manifest" href="{prefix}manifest.json">
 {font_link}
-<link rel="stylesheet" href="{prefix}style.css?v=20261124exit">
-<link rel="stylesheet" href="{prefix}menu.css?v=20261124right">
+<link rel="stylesheet" href="{prefix}style.css?v=20261129b">
+<link rel="stylesheet" href="{prefix}menu.css?v=20261129b">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏭</text></svg>">
 {ld}
 </head>
 <body class="{page_cls}" data-variant="{variant}" data-prefix="{prefix}">
 {configured(body)}
 <script>window.JG_CONFIG={json.dumps(({k:v for k,v in DASH_CONFIG.items() if k not in ['whatsapp','followup_template','consent_text','save_failure']} if variant=='cc' else {k:v for k,v in DASH_CONFIG.items() if k not in ['consent_text','save_failure']}),ensure_ascii=False).replace(chr(60),chr(92)+'u003c')};</script>
-<script src="{prefix}app.js?v=20261124exit" defer></script>
+<script src="{prefix}app.js?v=20261129b" defer></script>
 {share_script}
 {legacy_script}
-<script src="{prefix}pwa.js?v=20261124exit" defer></script>
+<script src="{prefix}pwa.js?v=20261129b" defer></script>
 </body>
 </html>"""
 
@@ -384,10 +384,9 @@ def footer():
 <div class="livenote">بنضيف وظايف جديدة باستمرار</div></footer>"""
 
 def segpay_filter():
-    return """<div class="wrap"><div class="segpay-h">💳 نظام القبض</div><div class="seg segpay" id="segpay">
-<button type="button" data-pay="all" class="on">👥 الكل</button>
-<button type="button" data-pay="m">🗓️ قبض شهري</button>
-<button type="button" data-pay="d">💵 قبض يومي</button>
+    return """<div class="wrap"><div class="segpay-h">💳 اختار نظام القبض عشان تشوف الوظائف</div><div class="seg segpay" id="segpay">
+<button type="button" data-pay="m">🗓️ قبض شهري<span class="tap-hint">دوس هنا ⬇</span></button>
+<button type="button" data-pay="d">💵 قبض يومي<small class="paysub">(بدون سكن)</small><span class="tap-hint">دوس هنا ⬇</span></button>
 </div><div class="segpay-list-h" id="segpayListH" hidden></div></div>"""
 
 def seg_filter():
@@ -766,13 +765,27 @@ if(seg){
 }
 var segpay=document.getElementById("segpay");
 if(segpay){
+ var jobsBox=document.getElementById("jobs");
+ if(jobsBox)jobsBox.style.display="none";
+ if(seg)seg.parentElement.style.display="none";
+ var hint=document.querySelector(".scrollhint");if(hint)hint.style.display="none";
  segpay.querySelectorAll("button").forEach(function(b){
   b.addEventListener("click",function(){
    segpay.querySelectorAll("button").forEach(function(x){x.classList.remove("on")});
    b.classList.add("on");
    segF.pay=b.getAttribute("data-pay");
+   if(jobsBox)jobsBox.style.display="";
+   if(seg)seg.parentElement.style.display="";
+   var hint2=document.querySelector(".scrollhint");if(hint2)hint2.style.display="";
    var lh=document.getElementById("segpayListH");
-   if(lh){var p=b.getAttribute("data-pay");if(p==="all"){lh.hidden=true}else{lh.textContent=p==="d"?"🏭 وظائف القبض اليومي (بدون سكن)":"🏭 وظائف القبض الشهري";lh.hidden=false}}
+   if(lh){lh.textContent=b.getAttribute("data-pay")==="d"?"🏭 وظائف القبض اليومي (بدون سكن)":"🏭 وظائف القبض الشهري";lh.hidden=false}
+   if(jobsBox){
+    var topBar=document.querySelector(".top");
+    var off=(topBar?topBar.offsetHeight:0)+10;
+    var sy0=window.pageYOffset||document.documentElement.scrollTop||0;
+    var yy=jobsBox.getBoundingClientRect().top+sy0-off;
+    window.scrollTo({top:yy>0?yy:0,behavior:"smooth"});
+   }
    segApply();
   });
  });
@@ -978,9 +991,9 @@ document.addEventListener("click",function(e){
     legacy_cc={"id":"/jobs/apps/cc","name":"Job Gate CC","short_name":"Job Gate CC","start_url":"./cc/index.html?app=cc","scope":"./cc/","display":"standalone","icons":[{"src":"cc/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"cc/icon-512.png","sizes":"512x512","type":"image/png"}]}
     with open(os.path.join(OUT,"manifest-cc.json"),"w",encoding="utf-8") as f:json.dump(legacy_cc,f,ensure_ascii=False)
     # Network-first caching replaces the old worker and labels offline copies.
-    sw = r"""const CACHE='jobgate-v28-'+new URL(self.registration.scope).pathname;
+    sw = r"""const CACHE='jobgate-v29-'+new URL(self.registration.scope).pathname;
 self.addEventListener('install',()=>self.skipWaiting());
-self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k!==CACHE&& !k.startsWith('jobgate-v28-'))await caches.delete(k);await self.clients.claim()})()));
+self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k!==CACHE&& !k.startsWith('jobgate-v29-'))await caches.delete(k);await self.clients.claim()})()));
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==self.location.origin)return;
 e.respondWith((async()=>{const c=await caches.open(CACHE);const asset=/\.(?:woff2|png|webp|css|js)$/.test(new URL(e.request.url).pathname);if(asset){const cached=await c.match(e.request);if(cached)return cached}try{const r=await fetch(e.request,{cache:"no-cache"});if(r.ok){await c.put(e.request,r.clone())}return r}catch(_){const saved=await c.match(e.request);if(saved)return saved;return new Response('<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>الاتصال بالإنترنت</title><body style="font:20px Tahoma;padding:32px;background:#F2F5F8;color:#0E5A40"><h1>أنت مش متصل بالنت</h1><p>الصفحة دي مش محفوظة. اتصل بالنت وحدّث الصفحة.</p></body></html>',{headers:{'Content-Type':'text/html;charset=utf-8'}})}})())});"""
     with open(os.path.join(OUT, "sw.js"), "w", encoding="utf-8") as f:f.write(sw)
