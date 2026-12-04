@@ -233,7 +233,7 @@ def layout(title, desc, body, prefix, variant, canonical, json_ld=None, noindex=
 <meta name="theme-color" content="#e9eef7">
 <link rel="manifest" href="{prefix}manifest.json">
 {font_link}
-<link rel="stylesheet" href="{prefix}style.css?v=20261204d">
+<link rel="stylesheet" href="{prefix}style.css?v=20261204e">
 <link rel="stylesheet" href="{prefix}menu.css?v=20261129f">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏭</text></svg>">
 {ld}
@@ -376,7 +376,7 @@ def job_card(j, prefix):
     pay = "d" if is_daily(j) else "m"
     if is_done(j):
         return f"""<div class="job done" data-cat="{cat}" data-pay="{pay}">
-<div class="ttl badge-slot">{corner_html(j)}<h3>{esc(jtitle(j))}</h3></div>
+<div class="ttl badge-slot"><h3>{esc(jtitle(j))}</h3>{corner_html(j)}</div>
 <div class="meta"><span>📍 {esc(city_base(j))}</span><span>👥 {esc(j.get('الفئة'))}</span></div>
 {f'<div class="card-hours">الوردية: {esc(hours)}</div>' if hours else ''}
 {sal_html}
@@ -384,7 +384,7 @@ def job_card(j, prefix):
 <div class="done-badge">✅ مكتملة دلوقتي — التقديم عليها اتقفل</div>
 </div>"""
     return f"""<a class="job" data-cat="{cat}" data-pay="{pay}" data-added="{iso_day(j.get('تاريخ الإضافة'))}" data-edited="{iso_day(j.get('آخر تعديل'))}" href="{url}">
-<div class="ttl badge-slot">{corner_html(j)}<h3>{esc(jtitle(j))}</h3></div>
+<div class="ttl badge-slot"><h3>{esc(jtitle(j))}</h3>{corner_html(j)}</div>
 <div class="meta"><span>📍 {esc(city_base(j))}</span><span>👥 {esc(j.get('الفئة'))}</span></div>
 {f'<div class="card-hours">الوردية: {esc(hours)}</div>' if hours else ''}
 {sal_html}
@@ -647,7 +647,7 @@ def build_job_page(j, root, variant, noindex):
         chips += f'<span class="chip">⏰ {esc(hours_only(j.get("الشفت")))}</span>'
     body = f"""<header class="hero-card" data-added="{iso_day(j.get('تاريخ الإضافة'))}" data-edited="{iso_day(j.get('آخر تعديل'))}"><div class="wrap">
 <a class="bc" href="{prefix}index.html">→ رجوع للرئيسية</a>
-<div class="hero-top badge-slot">{corner_html(j)}<h1>{esc(jtitle(j))}</h1></div>
+<div class="hero-top badge-slot"><h1>{esc(jtitle(j))}</h1>{corner_html(j)}</div>
 <div class="chips">{chips}</div>
 {tags_html(j)}
 </div></header>"""

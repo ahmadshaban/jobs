@@ -34,7 +34,7 @@
 
   function badgeSlot(el) {
     var slot = el.querySelector('.badge-slot');
-    if (slot) return { box: slot, prepend: true };
+    if (slot) return { box: slot, prepend: false };
     var box = el.querySelector('.tags');
     if (!box) {
       box = document.createElement('div');
@@ -61,8 +61,7 @@
       var c = document.createElement('span');
       c.className = 'tag ' + want;
       c.textContent = (want === 'new') ? '✨ جديد' : '✏️ تم التعديل';
-      if (slot.prepend) slot.box.insertBefore(c, slot.box.firstChild);
-      else slot.box.appendChild(c);
+      slot.box.appendChild(c);
     }
     return s;
   }

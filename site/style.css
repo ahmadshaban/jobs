@@ -430,12 +430,12 @@ body.pg-apply .field .privacy-hint{display:block;font-size:12px;color:#5b6c80;fo
 /* شارات «جديد» / «تم التعديل» — أولوية عالية عشان قاعدة .job .tag العامة متغطيهاش */
 body .job .tag.new,body .tag.new{background:#e4effc!important;color:#245a9f!important;border:1px solid #b4cbe9!important}
 body .job .tag.edited,body .tag.edited{background:#fdf1dc!important;color:#8a5a00!important;border:1px solid #e3cf9f!important}
-/* شارة «جديد» / «تم التعديل» في ركن الكارت فوق (أول سطر جنب اسم المصنع) */
+
+/* شارة «جديد» / «تم التعديل»: آخر سطر العنوان (قصاد اسم المصنع)، بنفس ستايل شرايح الكارت */
 .job .ttl.badge-slot{align-items:flex-start}
-.job .ttl.badge-slot>.tag{flex:0 0 auto;font-size:11px!important;padding:3px 9px!important;white-space:nowrap;margin-top:2px;letter-spacing:0}
-.job .ttl.badge-slot>.tag.new{background:#1d4ed8!important;color:#fff!important;box-shadow:0 2px 7px rgba(29,78,216,.30)}
-.job .ttl.badge-slot>.tag.edited{background:#b45309!important;color:#fff!important;box-shadow:0 2px 7px rgba(180,83,9,.26)}
+.job .ttl.badge-slot>.tag{flex:0 0 auto;font-size:11px!important;font-weight:900;padding:3px 10px!important;border-radius:999px!important;white-space:nowrap;margin-top:2px;box-shadow:none!important}
+.job .ttl.badge-slot>.tag.new{background:#E0ECFF!important;color:#1D4ED8!important;border:1px solid #C3D8FA!important}
+.job .ttl.badge-slot>.tag.edited{background:#FDF1DC!important;color:#8A5A00!important;border:1px solid #EBD9B4!important}
 .hero-card .hero-top{display:flex;gap:8px;align-items:flex-start}
 .hero-card .hero-top h1{flex:1;min-width:0}
-.hero-card .hero-top .tag{flex:0 0 auto;font-size:11px!important;padding:3px 9px!important;white-space:nowrap;margin-top:6px;background:#fff!important;color:#245a9f!important;border:1px solid #fff!important}
-.hero-card .hero-top .tag.edited{background:#fdf1dc!important;color:#8a5a00!important;border:1px solid #e3cf9f!important}
+.hero-card .hero-top .tag{flex:0 0 auto;margin-top:6px;font-size:11px!important;font-weight:800;padding:3px 10px!important;border-radius:999px!important;white-space:nowrap;background:rgba(255,255,255,.16)!important;border:1px solid rgba(255,255,255,.28)!important;color:#fff!important;box-shadow:none!important}
