@@ -431,8 +431,9 @@ const COL = {
 const SAL_SUFFIX30 = ' ج في الشهر';
 const SAL_SUFFIX26 = ' ج';
 const DATE_COL = 'تاريخ الإضافة';
-const todayStr = () => new Date().toISOString().slice(0, 10);
-const nowStr = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds()); };
+const cairoDate = () => { try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); } catch (e) { const d = new Date(), p = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); } };
+const todayStr = () => cairoDate();
+const nowStr = () => { try { const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).formatToParts(new Date()).reduce((a, x) => { a[x.type] = x.value; return a; }, {}); const hh = parts.hour === '24' ? '00' : parts.hour; return parts.year + '-' + parts.month + '-' + parts.day + ' ' + hh + ':' + parts.minute + ':' + parts.second; } catch (e) { const d = new Date(), p = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds()); } };
 const siteId = n => { let h = 5381; for (const c of String(n)) h = ((h << 5) + h + c.charCodeAt(0)) >>> 0; return h.toString(36); };
 function normSalary(x, col){
   let t = String(x).trim().replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
@@ -623,7 +624,8 @@ async function run(action, extra){
   requestBusy = true;
   setBusyUI(true);
   try{
-    if ((action === 'update' || action === 'add') && extra && extra.data && headers.includes(COL.mod) && !(COL.mod in extra.data)) extra.data[COL.mod] = nowStr();
+    // «آخر تعديل» يتكتب عند التعديل بس (مش وقت الإضافة) عشان الوظيفة الجديدة متطلعش «تم التعديل»
+    if (action === 'update' && extra && extra.data && headers.includes(COL.mod) && !(COL.mod in extra.data)) extra.data[COL.mod] = nowStr();
     const r = await api(action, extra);
     if (!r.ok){ toast(T.errMsg + r.error, false); return false; }
     toast(T.okMsg, true);

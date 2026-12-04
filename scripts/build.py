@@ -6,7 +6,8 @@ import datetime, html, json, os, re, shutil, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from data import (SHEET_ID, PHONE, SITE_BASE, SITE_NAME, SITE_NAME_CC,
                   fetch_csv, load_jobs, visible_jobs, sort_jobs, group_by_city,
-                  city_name, city_slug, job_id, is_done, is_urgent, is_new, is_daily,
+                  city_name, city_slug, job_id, is_done, is_urgent, is_new, is_edited, is_daily,
+                  parse_day,
                   parse_shifts, parse_contacts, pays, pay_score, hours_only, num_of)
 
 OUT = os.environ.get("OUT_DIR", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site"))
@@ -139,11 +140,18 @@ def best_salary_num(j):
     n = pay_score(j)
     return int(n) if n else 0
 
+def iso_day(value):
+    d = parse_day(value)
+    return d.isoformat() if d else ""
+
 def tags_html(j):
+    """شارات الكارت. دي نسخة البناء (fallback لو الجافاسكريبت مقفول) —
+    badges.js بيعيد حسابها بتاريخ يوم فتح الصفحة ويظبط الترتيب."""
     t = []
     if is_daily(j): t.append('<span class="tag daily">💵 قبض يومي</span>')
     if is_urgent(j): t.append('<span class="tag hot">🔥 الأكثر تقديمًا</span>')
     if is_new(j, TODAY): t.append('<span class="tag new">✨ جديد</span>')
+    elif is_edited(j, TODAY): t.append('<span class="tag edited">✏️ تم التعديل</span>')
     return '<div class="tags">' + "".join(t) + '</div>' if t else ""
 
 def benefit_chips(j):
@@ -231,6 +239,7 @@ def layout(title, desc, body, prefix, variant, canonical, json_ld=None, noindex=
 {share_script}
 {legacy_script}
 <script src="{prefix}pwa.js?v=20261129f" defer></script>
+<script src="{prefix}badges.js?v=20261204a" defer></script>
 </body>
 </html>"""
 
@@ -368,7 +377,7 @@ def job_card(j, prefix):
 {benefit_chips(j)}
 <div class="done-badge">✅ مكتملة دلوقتي — التقديم عليها اتقفل</div>
 </div>"""
-    return f"""<a class="job" data-cat="{cat}" data-pay="{pay}" href="{url}">
+    return f"""<a class="job" data-cat="{cat}" data-pay="{pay}" data-added="{iso_day(j.get('تاريخ الإضافة'))}" data-edited="{iso_day(j.get('آخر تعديل'))}" href="{url}">
 <div class="ttl"><h3>{esc(jtitle(j))}</h3></div>
 <div class="meta"><span>📍 {esc(city_base(j))}</span><span>👥 {esc(j.get('الفئة'))}</span></div>
 {f'<div class="card-hours">الوردية: {esc(hours)}</div>' if hours else ''}
@@ -445,7 +454,7 @@ def build_variant(jobs_open, variant, jobs_done=None):
     if root != OUT: shutil.copy(os.path.join(OUT,"menu.css"),os.path.join(root,"menu.css"))
     shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","site","sharing.js"),os.path.join(root,"sharing.js"))
     shutil.copytree(os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","site","fonts"),os.path.join(root,"fonts"),dirs_exist_ok=True)
-    for asset in ["pwa.js","sw.js","icon-192.png","icon-512.png"]:
+    for asset in ["pwa.js","badges.js","sw.js","icon-192.png","icon-512.png"]:
         origin=(os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","cc-"+asset) if variant=="cc" and asset.startswith("icon-") else os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","site",asset)) if asset!="sw.js" else os.path.join(OUT,"sw.js")
         dest=os.path.join(root,asset)
         if os.path.abspath(origin)!=os.path.abspath(dest):shutil.copy(origin,dest)
@@ -630,7 +639,7 @@ def build_job_page(j, root, variant, noindex):
     chips = f'<span class="chip">📍 {esc(j.get("المنطقة"))}</span><span class="chip">👥 {esc(j.get("الفئة"))}</span>'
     if j.get("الشفت") and not multi:
         chips += f'<span class="chip">⏰ {esc(hours_only(j.get("الشفت")))}</span>'
-    body = f"""<header class="hero-card"><div class="wrap">
+    body = f"""<header class="hero-card" data-added="{iso_day(j.get('تاريخ الإضافة'))}" data-edited="{iso_day(j.get('آخر تعديل'))}"><div class="wrap">
 <a class="bc" href="{prefix}index.html">→ رجوع للرئيسية</a>
 <h1>{esc(jtitle(j))}</h1>
 <div class="chips">{chips}</div>

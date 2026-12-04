@@ -229,8 +229,43 @@ function dispatchPublish_() {
 }
 
 function onSheetEdit(e) {
+  try { stampEdited_(e); } catch (x) {}
   const r = dispatchPublish_();
   recordDispatch_(r.ok, r.error);
+}
+
+/**
+ * يختم «آخر تعديل» للصفوف اللي اتغيّرت، و«تاريخ الإضافة» لأي صف جديد لسه فاضي —
+ * عشان شارة «جديد» / «تم التعديل» تشتغل حتى لو التعديل حصل في الشيت نفسه.
+ * ملاحظة: onEdit بيشتغل مع تعديلات المستخدم في واجهة الشيت بس، مش مع الكتابة بالـ API.
+ */
+function stampEdited_(e) {
+  if (!e || !e.range) return;
+  const sh = e.range.getSheet();
+  if (sh.getName() !== SHEET_NAME) return;
+  const lastCol = sh.getLastColumn();
+  if (lastCol < 1) return;
+  const headers = sh.getRange(1, 1, 1, lastCol).getDisplayValues()[0].map(function (x) { return String(x).trim(); });
+  const facCol = headers.indexOf('المصنع') + 1;
+  const dateCol = headers.indexOf('تاريخ الإضافة') + 1;
+  const modCol = headers.indexOf('آخر تعديل') + 1;
+  if (!facCol) return;
+  const editedCols = {};
+  for (let c = e.range.getColumn(); c <= e.range.getLastColumn(); c++) editedCols[c] = true;
+  if (modCol && editedCols[modCol] && Object.keys(editedCols).length === 1) return;
+  const now = Utilities.formatDate(new Date(), 'Africa/Cairo', 'yyyy-MM-dd HH:mm:ss');
+  const today = Utilities.formatDate(new Date(), 'Africa/Cairo', 'yyyy-MM-dd');
+  const firstRow = Math.max(2, e.range.getRow());
+  const lastRow = e.range.getLastRow();
+  for (let r = firstRow; r <= lastRow; r++) {
+    const factory = String(sh.getRange(r, facCol).getDisplayValue() || '').trim();
+    if (!factory) continue;
+    if (dateCol) {
+      const d = String(sh.getRange(r, dateCol).getDisplayValue() || '').trim();
+      if (!d) sh.getRange(r, dateCol).setValue(today);
+    }
+    if (modCol) sh.getRange(r, modCol).setValue(now);
+  }
 }
 
 function installJobGateTrigger(){var ss=SpreadsheetApp.openById('1UXAwDfIn3oxU68byv1I6dIrdQaKm2OXhhj7NoHlwRBU');if(!ScriptApp.getProjectTriggers().some(function(t){return t.getHandlerFunction()==='onSheetEdit'}))ScriptApp.newTrigger('onSheetEdit').forSpreadsheet(ss).onEdit().create();}

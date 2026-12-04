@@ -8,12 +8,26 @@ SITE_BASE = "https://ahmadshaban.github.io/jobs/"
 SITE_NAME = "بوابة الوظائف"
 SITE_NAME_CC = "Job Gate CC"
 
-def fetch_csv(sheet_name):
-    url = ("https://docs.google.com/spreadsheets/d/" + SHEET_ID +
-           "/gviz/tq?tqx=out:csv&headers=1&sheet=" + urllib.parse.quote(sheet_name))
+EXPORT_GID = "0"  # تاب «الوظائف» (أول تاب في الشيت)
+
+def _get_text(url):
     req = urllib.request.Request(url, headers={"User-Agent": "jobgate-builder/1.0"})
     with urllib.request.urlopen(req, timeout=30) as r:
         return r.read().decode("utf-8")
+
+def fetch_csv(sheet_name):
+    """التصدير العادي (export?format=csv) بيرجّع القيم زي ما هي في الشيت.
+    gviz بيرجّع بعض خلايا التواريخ فاضية (اتأكدنا 4 ديسمبر 2026: 5 صفوف)،
+    فبنستخدمه fallback بس لو التصدير فشل."""
+    try:
+        text = _get_text("https://docs.google.com/spreadsheets/d/" + SHEET_ID +
+                         "/export?format=csv&gid=" + EXPORT_GID)
+        if text.count("\n") > 1:
+            return text
+    except Exception:
+        pass
+    return _get_text("https://docs.google.com/spreadsheets/d/" + SHEET_ID +
+                     "/gviz/tq?tqx=out:csv&headers=1&sheet=" + urllib.parse.quote(sheet_name))
 
 def load_jobs(csv_text):
     rows = list(csv.reader(io.StringIO(csv_text)))
@@ -43,23 +57,58 @@ def is_urgent(j):
     return bool(re.search(r"عاجل|الأكثر تقديم", j.get("الحالة") or ""))
 
 NEW_DAYS = 7
-def is_new(j, today):
-    t = j.get("تاريخ الإضافة") or ""
-    m = re.search(r"(\d{1,4})[/\-.](\d{1,2})[/\-.](\d{1,4})", t)
-    if not m:
-        return False
-    a, b, c = int(m.group(1)), int(m.group(2)), int(m.group(3))
-    if len(m.group(1)) == 4:
-        y, mo, d = a, b, c
-    else:
-        d, mo, y = a, b, c
-        if y < 100: y += 2000
+
+def parse_day(value):
+    """يقرا أي شكل تاريخ ممكن يطلع من الشيت:
+    2026-12-03 / 2026-12-03 00:50:00 / 03/12/2026 / 3/12 (من غير سنة) / أرقام عربية."""
     import datetime
-    try:
-        days = (today - datetime.date(y, mo, d)).days
-    except ValueError:
+    t = str(value or "")
+    t = "".join(str(AR_DIGITS.index(ch)) if ch in AR_DIGITS else ch for ch in t).strip()
+    if not t:
+        return None
+    m = re.match(r"^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})", t)
+    if m:
+        try:
+            return datetime.date(int(m.group(1)), int(m.group(2)), int(m.group(3)))
+        except ValueError:
+            return None
+    m = re.match(r"^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})", t)
+    if m:
+        d, mo, y = int(m.group(1)), int(m.group(2)), int(m.group(3))
+        if y < 100:
+            y += 2000
+        try:
+            return datetime.date(y, mo, d)
+        except ValueError:
+            try:
+                return datetime.date(y, d, mo)
+            except ValueError:
+                return None
+    m = re.match(r"^(\d{1,2})[-/.](\d{1,2})$", t)
+    if m:
+        try:
+            return datetime.date(datetime.date.today().year, int(m.group(2)), int(m.group(1)))
+        except ValueError:
+            return None
+    return None
+
+def days_since(value, today=None):
+    import datetime
+    d = parse_day(value)
+    if not d:
+        return None
+    return ((today or datetime.date.today()) - d).days
+
+def is_new(j, today):
+    n = days_since(j.get("تاريخ الإضافة"), today)
+    return n is not None and -1 <= n < NEW_DAYS
+
+def is_edited(j, today):
+    """اتعدل خلال الأسبوع ومش جديد — الجديد بيغلب التعديل."""
+    if is_new(j, today):
         return False
-    return -1 <= days < NEW_DAYS
+    n = days_since(j.get("آخر تعديل"), today)
+    return n is not None and -1 <= n < NEW_DAYS
 
 def is_daily(j):
     return (j.get("قبض يومي") or "").strip() == "نعم"
@@ -155,12 +204,20 @@ def visible_jobs(jobs):
     return [j for j in jobs if (j.get("ظاهر؟") or "نعم").strip() != "لا" and j.get("المصنع")]
 
 def sort_jobs(jobs, today=None):
+    """الترتيب: مجموعة الجديد الأول (الأحدث إضافة الأول)، بعدها مجموعة المعدّل
+    (الأحدث تعديل الأول)، بعدها الباقي بنفس ترتيب القايمة القديم."""
     import datetime
     t = today or datetime.date.today()
     def key(j):
         mo = manual_order(j)
-        new_first = 0 if is_new(j, t) else 1
-        return (new_first, rank(j), mo if mo is not None else 0, -pay_score(j) if rank(j) == 1 else 0)
+        mo_v = mo if mo is not None else 0
+        if is_new(j, t):
+            n = days_since(j.get("تاريخ الإضافة"), t)
+            return (0, n if n is not None else 99, rank(j), mo_v)
+        if is_edited(j, t):
+            n = days_since(j.get("آخر تعديل"), t)
+            return (1, n if n is not None else 99, rank(j), mo_v)
+        return (2, rank(j), mo_v, -pay_score(j) if rank(j) == 1 else 0)
     return sorted(jobs, key=key)
 
 CITY_SLUGS = [
