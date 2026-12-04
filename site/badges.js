@@ -32,7 +32,9 @@
     return { isNew: isNew, isEdited: isEdited, added: a, edited: e };
   }
 
-  function tagsBox(el) {
+  function badgeSlot(el) {
+    var slot = el.querySelector('.badge-slot');
+    if (slot) return { box: slot, prepend: true };
     var box = el.querySelector('.tags');
     if (!box) {
       box = document.createElement('div');
@@ -41,29 +43,26 @@
       if (hint && hint.parentNode === el) el.insertBefore(box, hint);
       else el.appendChild(box);
     }
-    return box;
+    return { box: box, prepend: false };
   }
 
   function paint(el) {
     var s = stateOf(el);
     var want = s.isNew ? 'new' : (s.isEdited ? 'edited' : null);
-    var box = el.querySelector('.tags');
-    var hasNew = !!(box && box.querySelector('.tag.new'));
-    var hasEd = !!(box && box.querySelector('.tag.edited'));
+    var hasNew = !!el.querySelector('.tag.new');
+    var hasEd = !!el.querySelector('.tag.edited');
     if (want === 'new' && hasNew && !hasEd) return s;
     if (want === 'edited' && hasEd && !hasNew) return s;
     if (!want && !hasNew && !hasEd) return s;
-    if (box) {
-      var n = box.querySelector('.tag.new'), d = box.querySelector('.tag.edited');
-      if (n) n.remove();
-      if (d) d.remove();
-    }
+    var olds = el.querySelectorAll('.tag.new, .tag.edited');
+    for (var oi = 0; oi < olds.length; oi++) olds[oi].remove();
     if (want) {
-      box = tagsBox(el);
+      var slot = badgeSlot(el);
       var c = document.createElement('span');
       c.className = 'tag ' + want;
       c.textContent = (want === 'new') ? '✨ جديد' : '✏️ تم التعديل';
-      box.appendChild(c);
+      if (slot.prepend) slot.box.insertBefore(c, slot.box.firstChild);
+      else slot.box.appendChild(c);
     }
     return s;
   }
