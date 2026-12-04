@@ -427,3 +427,6 @@ body.pg-apply .field .privacy-hint{display:block;font-size:12px;color:#5b6c80;fo
 .done-badge{margin-top:10px;background:#F0F4F1;color:#0E5A40;border:1.5px solid #0E5A40;border-radius:10px;padding:8px 10px;font-weight:900;font-size:13px;text-align:center}
 .done-banner{background:#F0F4F1;border:2px solid #0E5A40;color:#0E5A40;border-radius:12px;padding:14px;font-weight:800;line-height:2;text-align:center}
 .done-banner a{color:#0E5A40}
+/* شارات «جديد» / «تم التعديل» — أولوية عالية عشان قاعدة .job .tag العامة متغطيهاش */
+body .job .tag.new,body .tag.new{background:#e4effc!important;color:#245a9f!important;border:1px solid #b4cbe9!important}
+body .job .tag.edited,body .tag.edited{background:#fdf1dc!important;color:#8a5a00!important;border:1px solid #e3cf9f!important}
