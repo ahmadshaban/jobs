@@ -722,30 +722,28 @@ def build_job_page(j, root, variant, noindex):
     body += bottom_bar(prefix, variant, job=j)
 
     n = best_salary_num(j)
+    # تاريخ النشر للجوجل: «تاريخ الإضافة» من الشيت (بنفس قارئ التواريخ بتاع data.py
+    # اللي بيفهم 2026-12-03 و 3/12 و 11/9 والأرقام العربي)، ولو الخانة فاضية
+    # بنستعمل تاريخ «آخر تعديل» لأنه أقرب تاريخ حقيقي متسجل للوظيفة — مش تاريخ النهاردة.
+    posted = parse_day(j.get("تاريخ الإضافة")) or parse_day(j.get("آخر تعديل"))
     ld = {"@context": "https://schema.org", "@type": "JobPosting",
           "title": f"{j.get('المصنع')} - {city}",
           "description": re.sub(r"\s+", " ", f"وظيفة {j.get('طبيعة العمل') or 'عمال إنتاج'} في {j.get('المصنع')} بمنطقة {city}. المرتب: {salary_line(j)}. السن المطلوب: {j.get('السن','')}. التقديم عن طريق الواتساب.").strip(),
           "hiringOrganization": {"@type": "Organization", "name": j.get("المصنع"), "sameAs": SITE_BASE},
           "jobLocation": {"@type": "Place", "address": {"@type": "PostalAddress", "addressLocality": city, "addressCountry": "EG"}},
-          "employmentType": "FULL_TIME", "directApply": True,
-          "datePosted": (j.get("تاريخ الإضافة") or "")}
-    posted = str(j.get("تاريخ الإضافة") or "").translate(str.maketrans("٠١٢٣٤٥٦٧٨٩","0123456789"))
-    pm=re.search(r"(\d{1,4})[/\-.](\d{1,2})[/\-.](\d{1,4})",posted)
-    ld.pop("datePosted",None)
-    if pm:
-        try:
-            a,b,c=map(int,pm.groups());y,mo,d=(a,b,c) if len(pm[1])==4 else (c,b,a)
-            if y<100:y+=2000
-            ld["datePosted"]=datetime.date(y,mo,d).isoformat()
-        except ValueError:pass
+          "employmentType": "FULL_TIME", "directApply": True}
+    if posted:
+        ld["datePosted"] = posted.isoformat()
     if n:
         ld["baseSalary"] = {"@type": "MonetaryAmount", "currency": "EGP",
                             "value": {"@type": "QuantitativeValue", "value": n, "unitText": "DAY" if is_daily(j) else "MONTH"}}
     sal = salary_line(j).replace(" في الشهر", "")
     desc = f"وظيفة {j.get('المصنع')} في {city} - {j.get('الفئة')}. {('المرتب ' + sal + '. ') if sal else ''}التقديم واتساب واستلام الشغل في نفس اليوم."
     role_word = "عاملات" if ("بنات" in (j.get("الفئة") or "") and "شباب" not in (j.get("الفئة") or "")) else "عمال"
+    # من غير تاريخ نشر مفيش JobPosting خالص: الصفحة بتفضل زي ما هي، وبس بنمنع
+    # تحذير جوجل بدل ما نبعت له تاريخ غلط.
     doc = layout(f"وظائف {city} - مطلوب {role_word} في {jtitle(j)}", desc, body, prefix, variant,
-                 SITE_BASE + f"jobs/{jid}/", json_ld=ld, noindex=noindex, page_cls="pg-job")
+                 SITE_BASE + f"jobs/{jid}/", json_ld=(ld if posted else None), noindex=noindex, page_cls="pg-job")
     with open(os.path.join(jdir, "index.html"), "w", encoding="utf-8") as f:
         f.write(doc)
 
