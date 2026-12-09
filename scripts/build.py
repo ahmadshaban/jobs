@@ -140,6 +140,30 @@ def best_salary_num(j):
     n = pay_score(j)
     return int(n) if n else 0
 
+_DAY_WORD_RE = re.compile(r"يومي|يومية|اليومية")
+
+def salary_schema(j):
+    """(قيمة، وحدة) لقيمة baseSalary في الـschema. القيمة لازم تطابق الوحدة:
+    الوظيفة اللي قبضها يومي بتطلع أجرها اليومي الحقيقي بـDAY، والشهرية بتطلع
+    الشهري بـMONTH. pay_score بتحوّل اليومي لشهري عشان الترتيب بس، ومينفعش
+    الرقم ده يطلع في الـschema على إنه أجر يومي.
+    مفيش رقم مطابق للوحدة => (0, "") وبنسيب baseSalary برّه بدل ما نبعت رقم غلط."""
+    cands = []
+    for s in [j.get("المرتب", ""), j.get("مرتب 30 يوم", ""), j.get("مرتب 26 يوم", "")]:
+        n = num_of(s)
+        if n:
+            cands.append((n, bool(_DAY_WORD_RE.search(str(s)))))
+    for sh in parse_shifts(j.get("الورديات") or ""):
+        for s in (sh["p30"], sh["p26"]):
+            n = num_of(s)
+            if n:
+                cands.append((n, bool(_DAY_WORD_RE.search(str(s)))))
+    if is_daily(j):
+        day = [n for n, isday in cands if isday]
+        return (int(day[0]), "DAY") if day else (0, "")
+    month = [n for n, isday in cands if not isday]
+    return (int(max(month)), "MONTH") if month else (0, "")
+
 def iso_day(value):
     d = parse_day(value)
     return d.isoformat() if d else ""
@@ -721,7 +745,7 @@ def build_job_page(j, root, variant, noindex):
     body += footer()
     body += bottom_bar(prefix, variant, job=j)
 
-    n = best_salary_num(j)
+    sal_val, sal_unit = salary_schema(j)
     # تاريخ النشر للجوجل: «تاريخ الإضافة» من الشيت (بنفس قارئ التواريخ بتاع data.py
     # اللي بيفهم 2026-12-03 و 3/12 و 11/9 والأرقام العربي)، ولو الخانة فاضية
     # بنستعمل تاريخ «آخر تعديل» لأنه أقرب تاريخ حقيقي متسجل للوظيفة — مش تاريخ النهاردة.
@@ -734,9 +758,9 @@ def build_job_page(j, root, variant, noindex):
           "employmentType": "FULL_TIME", "directApply": True}
     if posted:
         ld["datePosted"] = posted.isoformat()
-    if n:
+    if sal_val:
         ld["baseSalary"] = {"@type": "MonetaryAmount", "currency": "EGP",
-                            "value": {"@type": "QuantitativeValue", "value": n, "unitText": "DAY" if is_daily(j) else "MONTH"}}
+                            "value": {"@type": "QuantitativeValue", "value": sal_val, "unitText": sal_unit}}
     sal = salary_line(j).replace(" في الشهر", "")
     desc = f"وظيفة {j.get('المصنع')} في {city} - {j.get('الفئة')}. {('المرتب ' + sal + '. ') if sal else ''}التقديم واتساب واستلام الشغل في نفس اليوم."
     role_word = "عاملات" if ("بنات" in (j.get("الفئة") or "") and "شباب" not in (j.get("الفئة") or "")) else "عمال"
