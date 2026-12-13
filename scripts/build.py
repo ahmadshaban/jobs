@@ -898,7 +898,7 @@ function tpl(s,v){return String(s||"").replace(/\{([a-z_]+)\}/g,function(_,k){re
 function cfg(k,f){return CFG[k]||f}
 window.jgTemplate=tpl;window.jgConfig=cfg;window.jgTrack=track;
 var APPLICANTS_API="https://script.google.com/macros/s/AKfycbzwMRST469OBo-ym0Ccn-Ot84jGrL0KEM9SZcnfe-tip2U6-1gyryjnYxdNNsiwbLEyng/exec";
-var SRC=(function(){var v="";try{var q=new URLSearchParams(location.search);v=(q.get("src")||q.get("utm_source")||"").replace(/[\r\n]/g," ").trim().slice(0,30)}catch(e){}
+var SRC=(function(){var v="";try{var q=new URLSearchParams(location.search),cl=function(x){return String(x||"").replace(/[\r\n\/]+/g," ").trim().slice(0,20)},a=cl(q.get("src")||q.get("utm_source")),c=cl(q.get("utm_campaign")),m=cl(q.get("utm_medium"));v=[a,c,m].filter(function(x){return !!x}).join("/").slice(0,40)}catch(e){}
  try{if(v)sessionStorage.setItem("jobsrc",v);else v=sessionStorage.getItem("jobsrc")||""}catch(e){}return v})();
 var VID="";try{VID=localStorage.getItem("vid");if(!VID){VID=Date.now().toString(36)+Math.random().toString(36).slice(2,8);localStorage.setItem("vid",VID)}}catch(e){}
 var __tv={};
