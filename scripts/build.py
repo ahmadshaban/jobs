@@ -216,22 +216,23 @@ def wa_apply_link(j, shifts_line=None):
     import urllib.parse
     return "https://wa.me/" + PHONE + "?text=" + urllib.parse.quote("\n".join(lines))
 
-SPLASH_HTML = """
+def splash_html(prefix):
+    return ("""
 <style>
 #jg-splash{position:fixed;inset:0;z-index:99999;background:#0E5A40;display:flex;align-items:center;justify-content:center;transition:opacity .25s ease}
 #jg-splash .in{display:flex;flex-direction:column;align-items:center;gap:14px;padding:24px;text-align:center}
-#jg-splash .logo{width:96px;height:96px;border-radius:22px;background:#0A4532;display:flex;align-items:center;justify-content:center;font-size:48px;line-height:1;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+#jg-splash .logo{width:104px;height:104px;display:block;border-radius:24px;box-shadow:0 10px 30px rgba(0,0,0,.28)}
 #jg-splash .ring{width:44px;height:44px;border-radius:50%;border:4px solid rgba(255,255,255,.25);border-top-color:#fff;animation:jgspin .8s linear infinite}
 @keyframes jgspin{to{transform:rotate(360deg)}}
 #jg-splash .txt{color:#fff;font:700 18px/1.4 Tajawal,Tahoma,Arial,sans-serif}
 #jg-splash .pct{color:#fff;font:800 22px/1 Tajawal,Tahoma,Arial,sans-serif;letter-spacing:.5px}
 #jg-splash .bar{width:180px;height:6px;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden}
 #jg-splash .bar i{display:block;height:100%;width:0;background:#fff;border-radius:99px;transition:width .2s ease}
-@media (max-width:420px){#jg-splash .logo{width:82px;height:82px;font-size:42px}#jg-splash .txt{font-size:16px}}
+@media (max-width:420px){#jg-splash .logo{width:92px;height:92px}#jg-splash .txt{font-size:16px}}
 </style>
 <div id="jg-splash" role="status" aria-live="polite">
 <div class="in">
-<div class="logo">&#127981;</div>
+<img class="logo" src="__PREFIX__icon-512.png" alt="" width="104" height="104">
 <div class="ring"></div>
 <div class="txt">&#1580;&#1575;&#1585;&#1610; &#1575;&#1604;&#1578;&#1581;&#1605;&#1610;&#1604;...</div>
 <div class="pct"><span id="jg-pct">0</span>%</div>
@@ -245,16 +246,17 @@ var num=document.getElementById('jg-pct'),bar=document.getElementById('jg-bar');
 var exp=1,got={},finished=false;
 function refresh(){var n=Object.keys(got).length;if(n>exp)exp=n;var p=Math.min(99,Math.round(n/exp*100));num.textContent=p;bar.style.width=p+'%'}
 function add(u){if(finished||got[u])return;got[u]=1;refresh()}
-function count(){exp=1+document.querySelectorAll('script[src],link[rel=stylesheet],link[rel=preload][as=font]').length;refresh()}
+function count(){exp=1+document.querySelectorAll('script[src],link[rel=stylesheet],link[rel=preload][as=font],img[src]').length;refresh()}
 add(location.href);
-try{new PerformanceObserver(function(l){l.getEntries().forEach(function(e){var t=e.initiatorType;if(t==='script'||t==='link'||t==='css'||t==='other'||/\.(js|css|woff2)(\?|$)/.test(e.name))add(e.name)})}).observe({type:'resource',buffered:true})}catch(e){}
+try{new PerformanceObserver(function(l){l.getEntries().forEach(function(e){var t=e.initiatorType;if(t==='script'||t==='link'||t==='css'||t==='img'||t==='other'||/\.(js|css|woff2|png)(\?|$)/.test(e.name))add(e.name)})}).observe({type:'resource',buffered:true})}catch(e){}
 document.addEventListener('DOMContentLoaded',count);
 function hide(){if(finished)return;finished=true;num.textContent=100;bar.style.width='100%';el.style.opacity='0';setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el)},260)}
 if(document.readyState==='complete')hide();else window.addEventListener('load',hide);
 setTimeout(hide,9000);
 })();
 </script>
-"""
+""").replace("__PREFIX__", prefix)
+
 
 def layout(title, desc, body, prefix, variant, canonical, json_ld=None, noindex=False, og_title=None, page_cls="", share_main=False):
     name = SITE_NAME_CC if variant == "cc" else SITE_NAME
@@ -305,7 +307,7 @@ def layout(title, desc, body, prefix, variant, canonical, json_ld=None, noindex=
 {ld}
 </head>
 <body class="{page_cls}" data-variant="{variant}" data-prefix="{prefix}">
-{SPLASH_HTML}
+{splash_html(prefix)}
 {vc}
 {configured(body)}
 <script>window.JG_CONFIG={json.dumps(({k:v for k,v in DASH_CONFIG.items() if k not in ['whatsapp','followup_template','consent_text','save_failure']} if variant=='cc' else {k:v for k,v in DASH_CONFIG.items() if k not in ['consent_text','save_failure']}),ensure_ascii=False).replace(chr(60),chr(92)+'u003c')};</script>
