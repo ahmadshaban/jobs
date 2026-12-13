@@ -221,6 +221,7 @@ def sort_jobs(jobs, today=None):
     return sorted(jobs, key=key)
 
 CITY_SLUGS = [
+    (r"الأمن|الحراسة|امن|حراسة", "security", "الأمن والحراسة"),
     (r"أكتوبر|اكتوبر", "6-october", "6 أكتوبر"),
     (r"العاشر|رمضان", "10th-ramadan", "العاشر من رمضان"),
     (r"السادات", "sadat", "السادات"),
