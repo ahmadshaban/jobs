@@ -320,7 +320,7 @@ def layout(title, desc, body, prefix, variant, canonical, json_ld=None, noindex=
 <meta name="theme-color" content="#e9eef7">
 <link rel="manifest" href="{prefix}manifest.json">
 {font_link}
-<link rel="stylesheet" href="{prefix}style.css?v=20261213f">
+<link rel="stylesheet" href="{prefix}style.css?v=20261213g">
 <link rel="stylesheet" href="{prefix}menu.css?v=20261129f">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏭</text></svg>">
 {ld}
@@ -330,7 +330,7 @@ def layout(title, desc, body, prefix, variant, canonical, json_ld=None, noindex=
 {vc}
 {configured(body)}
 <script>window.JG_CONFIG={json.dumps(({k:v for k,v in DASH_CONFIG.items() if k not in ['whatsapp','followup_template','consent_text','save_failure']} if variant=='cc' else {k:v for k,v in DASH_CONFIG.items() if k not in ['consent_text','save_failure']}),ensure_ascii=False).replace(chr(60),chr(92)+'u003c')};</script>
-<script src="{prefix}app.js?v=20261129f" defer></script>
+<script src="{prefix}app.js?v=20261213a" defer></script>
 {share_script}
 {legacy_script}
 <script src="{prefix}pwa.js?v=20261129f" defer></script>
@@ -465,7 +465,7 @@ def job_card(j, prefix):
     cat = "b" if ("بنات" in j.get("الفئة","") and "شباب" in j.get("الفئة","")) else ("g" if "بنات" in j.get("الفئة","") else "m")
     pay = "d" if is_daily(j) else "m"
     if is_done(j):
-        return f"""<div class="job done" data-cat="{cat}" data-pay="{pay}">
+        return f"""<div class="job done" data-cat="{cat}" data-pay="{pay}" data-area="{city_slug(city_of(j))}">
 <div class="ttl badge-slot"><h3>{esc(jtitle(j))}</h3>{corner_html(j)}</div>
 <div class="meta"><span>📍 {esc(city_base(j))}</span><span>👥 {esc(j.get('الفئة'))}</span></div>
 {f'<div class="card-hours">الوردية: {esc(hours)}</div>' if hours else ''}
@@ -473,7 +473,7 @@ def job_card(j, prefix):
 {benefit_chips(j)}
 <div class="done-badge">✅ مكتملة دلوقتي — التقديم عليها اتقفل</div>
 </div>"""
-    return f"""<a class="job" data-cat="{cat}" data-pay="{pay}" data-added="{iso_day(j.get('تاريخ الإضافة'))}" data-edited="{iso_day(j.get('آخر تعديل'))}" href="{url}">
+    return f"""<a class="job" data-cat="{cat}" data-pay="{pay}" data-area="{city_slug(city_of(j))}" data-added="{iso_day(j.get('تاريخ الإضافة'))}" data-edited="{iso_day(j.get('آخر تعديل'))}" href="{url}">
 <div class="ttl badge-slot"><h3>{esc(jtitle(j))}</h3>{corner_html(j)}</div>
 <div class="meta"><span>📍 {esc(city_base(j))}</span><span>👥 {esc(j.get('الفئة'))}</span></div>
 {f'<div class="card-hours">الوردية: {esc(hours)}</div>' if hours else ''}
@@ -621,7 +621,10 @@ def build_variant(jobs_open, variant, jobs_done=None):
 {f'<span class="pay">💰 {pay_hint}</span>' if pay_hint else ''}
 </a>"""
     body = header("", variant)
-    body += intro_strip() + steps_strip()
+    body += intro_strip()
+    body += f'<div class="wrap"><a class="btn btn-wa home-cta" href="all/">شوف كل الوظايف المتاحة ({n_open})</a><div class="job-cta-hint">كل الوظايف المفتوحة في مكان واحد، مرتبة بالمرتب</div></div>'
+    body += """<script>(function(){var b=document.querySelector('.home-cta');if(!b||!window.jgTrack)return;var k='jgCtaSeen';try{if(sessionStorage.getItem(k))return}catch(e){}function fire(){try{sessionStorage.setItem(k,'1')}catch(e){}try{window.jgTrack('cta')}catch(e){}}if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){for(var i=0;i<es.length;i++){if(es[i].isIntersecting){io.disconnect();fire();return}}},{threshold:0.5});io.observe(b)}else{fire()}})();</script>"""
+    body += steps_strip()
     body += f"""<div class="wrap"><div class="sec"><h2>📍 اختار منطقتك</h2><span class="ln"></span><small>{n_open} وظيفة</small></div></div>
 <div class="wrap"><div class="areas">{areas_html}</div></div>"""
     body += footer()
@@ -655,6 +658,29 @@ def build_variant(jobs_open, variant, jobs_done=None):
         doc = layout(f"وظائف {c} - {len(js)} وظيفة مفتوحة", desc, body, "../../", variant, SITE_BASE + f"regions/{slug}/", noindex=noindex, page_cls="pg-region")
         with open(os.path.join(rdir, "index.html"), "w", encoding="utf-8") as f:
             f.write(doc)
+
+    # ---------- all jobs page ----------
+    all_sorted = sorted(list(jobs_open), key=lambda x: -(best_salary_num(x) or 0))
+    adir = os.path.join(root, "all")
+    os.makedirs(adir, exist_ok=True)
+    a_chips = '<button type="button" class="achip on" data-a="">الكل</button>'
+    for c in order:
+        a_chips += f'<button type="button" class="achip" data-a="{city_slug(c)}">{esc(c)} <small>{len(groups[c])}</small></button>'
+    a_cards = "".join((security_card(j, "../") if city_of(j) == SECURITY_AREA and not is_done(j) else job_card(j, "../")) for j in all_sorted)
+    abody = header("../", variant)
+    abody += '<div class="wrap"><a class="bc2" href="../index.html">→ رجوع للرئيسية</a></div>'
+    abody += f'<div class="wrap"><div class="sec"><h1>كل الوظايف المتاحة</h1><span class="ln"></span><small>{len(all_sorted)} وظيفة</small></div></div>'
+    abody += f'<div class="wrap"><div class="areas-f" id="areaF">{a_chips}</div></div>'
+    abody += seg_filter()
+    abody += f'<div class="wrap"><div class="jobs" id="jobs">{a_cards}</div></div>'
+    abody += '<div class="scrollhint"><span>دي كل الوظايف المتاحة دلوقتي ✅</span></div>'
+    abody += footer()
+    abody += bottom_bar("../", variant)
+    abody += """<script>(function(){var f=document.getElementById('areaF');if(!f)return;var cards=Array.from(document.querySelectorAll('#jobs .job'));f.addEventListener('click',function(e){var b=e.target.closest('.achip');if(!b)return;f.querySelectorAll('.achip').forEach(function(x){x.classList.remove('on')});b.classList.add('on');var a=b.getAttribute('data-a');cards.forEach(function(c){c.style.display=(!a||c.getAttribute('data-area')===a)?'':'none'});var n=cards.filter(function(c){return c.style.display!=='none'}).length;var s=document.querySelector('.sec small');if(s)s.textContent=n+' وظيفة'})})();</script>"""
+    adesc = f"كل الوظايف المتاحة في مصانع التعبئة والتغليف ({len(all_sorted)} وظيفة) مرتبة بالمرتب. قدّم من الموبايل على الواتساب من غير رسوم."
+    adoc = layout(f"كل الوظايف المتاحة - {len(all_sorted)} وظيفة", adesc, abody, "../", variant, SITE_BASE + "all/", noindex=noindex, page_cls="pg-region")
+    with open(os.path.join(adir, "index.html"), "w", encoding="utf-8") as f:
+        f.write(adoc)
 
     # ---------- job pages ----------
     for j in jobs_open + jobs_done:
@@ -912,6 +938,7 @@ function track(t,f,r){try{
 track("visit");
 var jm=document.getElementById("jobMeta");if(jm)track("view",jm.getAttribute("data-factory"),jm.getAttribute("data-area"));
 document.addEventListener("click",function(e){var a=e.target.closest('a[href^="tel:"]');if(!a)return;var jm2=document.getElementById("jobMeta");track("call",jm2?jm2.getAttribute("data-factory"):"",jm2?jm2.getAttribute("data-area"):"")});
+window.addEventListener("pagehide",function(){try{if(window.__jgSaved)return;var jm3=document.getElementById("jobMeta");track("leave",jm3?jm3.getAttribute("data-factory"):"",jm3?jm3.getAttribute("data-area"):"")}catch(e){}});
 /* فلتر شباب / بنات */
 var segF={cat:"all",pay:"all"};
 function segApply(){document.querySelectorAll("#jobs .job").forEach(function(card){
@@ -987,7 +1014,7 @@ function singleFormHandoff(form,rows,transport,url,existingPayload){
   controller=new AbortController();timer=setTimeout(function(){controller.abort()},25000);
   var response=await fetch(APPLICANTS_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'registerApplicant',data:payload}),signal:controller.signal});
   if(!response.ok)throw Error('network');var data=await response.json();if(!data.ok)throw Error('save');
-  if(!active||!form.isConnected)return;track('send',payload.job,payload.area);status.textContent='واتساب هيفتح برسالتك جاهزة. دوس إرسال هناك عشان نكمل معاك.';
+  if(!active||!form.isConnected)return;try{window.__jgSaved=true}catch(e){}track('send',payload.job,payload.area);status.textContent='واتساب هيفتح برسالتك جاهزة. دوس إرسال هناك عشان نكمل معاك.';
   cleanup();var handoffState=Object.assign({},history.state);delete handoffState.jgHandoff;history.replaceState(handoffState,'',location.href);
   if(parent!==window)top.location.assign(url);else location.assign(url);
  }catch(err){if(!active)return;status.textContent='الخطوة ماكملتش. جرّب تاني أو افتح واتساب مباشرة. الرسالة لسه ما اتبعتتش.';
@@ -1015,7 +1042,7 @@ function reviewScreen(form,rows,transport,url){
  next.addEventListener("click",async function(e){
   if(saving){e.preventDefault();return}if(saved)return;e.preventDefault();saving=true;next.setAttribute("aria-disabled","true");next.textContent="جاري التجهيز...";result.textContent="استنى لحظة، بنجهز تحويلك لواتساب";bypass.style.display="none";
   var controller,timer;
-  try{await new Promise(function(resolve){setTimeout(resolve,2000)});if(!screen.isConnected)return;controller=new AbortController();timer=setTimeout(function(){controller.abort()},25000);var response=await fetch(APPLICANTS_API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"registerApplicant",data:payload}),signal:controller.signal});if(!response.ok)throw Error("network");var data=await response.json();if(!data.ok)throw Error("save");saved=true;track("send",payload.job,payload.area);if(!screen.isConnected)return;result.textContent="واتساب هيفتح تلقائيًا. دوس إرسال هناك عشان نكمل معاك.";next.textContent="جاري تحويلك للواتساب";if(parent!==window)top.location.assign(url);else location.assign(url)}
+  try{await new Promise(function(resolve){setTimeout(resolve,2000)});if(!screen.isConnected)return;controller=new AbortController();timer=setTimeout(function(){controller.abort()},25000);var response=await fetch(APPLICANTS_API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"registerApplicant",data:payload}),signal:controller.signal});if(!response.ok)throw Error("network");var data=await response.json();if(!data.ok)throw Error("save");saved=true;try{window.__jgSaved=true}catch(e){}track("send",payload.job,payload.area);if(!screen.isConnected)return;result.textContent="واتساب هيفتح تلقائيًا. دوس إرسال هناك عشان نكمل معاك.";next.textContent="جاري تحويلك للواتساب";if(parent!==window)top.location.assign(url);else location.assign(url)}
   catch(err){result.textContent="الخطوة ماكملتش. جرّب تاني أو افتح واتساب مباشرة. الرسالة لسه ما اتبعتتش.";next.textContent="جرّب تاني";bypass.style.display=""}
   finally{clearTimeout(timer);saving=false;next.removeAttribute("aria-disabled")}
  });
