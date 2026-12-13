@@ -1,7 +1,7 @@
 /* Install shortcut and show cached pages honestly when offline. */
 (function(){
  var prefix=document.body.getAttribute('data-prefix')||'';
- if('serviceWorker' in navigator)navigator.serviceWorker.register(prefix+'sw.js').catch(function(){});
+ if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister().catch(function(){})})}).catch(function(){});} if(window.caches&&caches.keys){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k).catch(function(){})})}).catch(function(){})}
  function status(){
   var old=document.getElementById('offlineNotice');
   if(navigator.onLine){if(old)location.reload();return}
@@ -80,3 +80,4 @@
 
  window.addEventListener('popstate',function(e){var s=e.state;if(s&&s.jgHomeExit===token&&s.jgHomeBoundary==='base'&&!s.jgMenu&&!s.jgDialog&&!s.jgApply){show()}else remove()});
 })();
+
