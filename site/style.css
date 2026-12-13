@@ -514,3 +514,22 @@ body .job .bchip,body .job .tag,body .job .meta span,body .area-card .ic{text-sh
  body.pg-job .hero-card h1{margin-top:4px}
  body.pg-job .hero-card .chips{margin-top:8px}
 }
+/* ==== v10: ظل أسود خفيف بدل الرملي + فلتر شباب/بنات كله أبيض بحدود واضحة ==== */
+body .job,body .job:nth-child(even),body .job.done,body .area-card{
+ box-shadow:0 2px 4px rgba(0,0,0,.06),0 10px 18px -6px rgba(0,0,0,.10),0 26px 40px -20px rgba(0,0,0,.10)!important;
+}
+@media(hover:hover){body .job:hover,body .area-card:hover{
+ box-shadow:0 2px 5px rgba(0,0,0,.07),0 12px 22px -6px rgba(0,0,0,.12),0 30px 44px -20px rgba(0,0,0,.12)!important;
+}}
+body .seg,body[data-variant] .seg{background:transparent!important;padding:0!important;gap:8px!important}
+body .seg button,body[data-variant] .seg button{
+ background:#FFFFFF!important;color:#17376A!important;border:1px solid #C3CEDD!important;border-radius:11px!important;
+ box-shadow:0 1px 2px rgba(0,0,0,.07),0 4px 8px -2px rgba(0,0,0,.10)!important;
+}
+body .seg button.on,body[data-variant] .seg button.on{
+ background:#FFFFFF!important;color:#17376A!important;border-color:#17376A!important;
+ box-shadow:inset 0 0 0 1px #17376A,0 1px 2px rgba(0,0,0,.09),0 4px 9px -2px rgba(0,0,0,.12)!important;
+}
+body.pg-job .panel,body.pg-job .sal-hero,body.pg-job .share-prominent{
+ box-shadow:0 2px 4px rgba(0,0,0,.05),0 12px 20px -8px rgba(0,0,0,.10)!important;
+}
