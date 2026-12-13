@@ -320,7 +320,7 @@ def layout(title, desc, body, prefix, variant, canonical, json_ld=None, noindex=
 <meta name="theme-color" content="#e9eef7">
 <link rel="manifest" href="{prefix}manifest.json">
 {font_link}
-<link rel="stylesheet" href="{prefix}style.css?v=20261213e">
+<link rel="stylesheet" href="{prefix}style.css?v=20261213f">
 <link rel="stylesheet" href="{prefix}menu.css?v=20261129f">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏭</text></svg>">
 {ld}
@@ -742,7 +742,7 @@ def build_apply_page(j, root, prefix_depth="../../"):
     body += f"""<div class="wrap"><div class="apply-panel" id="apply">
 <h2>📝 بياناتك</h2>
 {limits_html}
-<div class="field"><label for="f_n">👤 اسمك ثلاثي<em class="req">*</em></label><div class="err" id="e_n"></div><input id="f_n" autocomplete="name" placeholder="مثال: محمد أحمد علي"><small class="hint">اكتب اسمك ثلاثي زي البطاقة</small></div>
+<div class="field"><label for="f_n">👤 اسمك<em class="req">*</em></label><div class="err" id="e_n"></div><input id="f_n" autocomplete="name" placeholder="مثال: محمد أحمد"><small class="hint">اكتب اسمك الأول واسم عيلتك زي البطاقة</small></div>
 <div class="field"><label for="f_a">🔢 سنك<em class="req">*</em></label><div class="err" id="e_a"></div><input id="f_a" inputmode="numeric" maxlength="2" placeholder="مثال: 25"><small class="hint">{age_hint2}</small></div>
 <div class="field"><label for="f_t">📲 رقم الواتساب<em class="req">*</em></label><div class="err" id="e_t"></div><input id="f_t" type="tel" inputmode="tel" maxlength="15" placeholder="01XXXXXXXXX"><small class="hint">اكتب رقم فيه واتساب</small><small class="hint privacy-hint">🔒 رقمك هيستخدم للتواصل بخصوص الوظيفة بس، ومش هيتشارك مع حد</small></div>
 
@@ -789,6 +789,7 @@ def build_job_page(j, root, variant, noindex):
 <div class="big">{esc(main_sal)}</div>
 {f'<div class="alt">أو {esc(alt_sal)} — نظام 26 يوم + 4 أيام إجازة</div>' if alt_sal else ''}
 </div>"""
+    body += f'<div class="wrap"><a class="btn btn-wa job-cta-top" href="apply/"><span class="waic">💬</span> قدّم على الوظيفة دي</a><div class="job-cta-hint">املى 3 خانات بس — الاسم والسن ورقم الواتساب</div></div>'
     if multi:
         opts = ""
         for i, s in enumerate(shifts):
@@ -897,7 +898,7 @@ function tpl(s,v){return String(s||"").replace(/\{([a-z_]+)\}/g,function(_,k){re
 function cfg(k,f){return CFG[k]||f}
 window.jgTemplate=tpl;window.jgConfig=cfg;window.jgTrack=track;
 var APPLICANTS_API="https://script.google.com/macros/s/AKfycbzwMRST469OBo-ym0Ccn-Ot84jGrL0KEM9SZcnfe-tip2U6-1gyryjnYxdNNsiwbLEyng/exec";
-var SRC=(function(){var v="";try{v=(new URLSearchParams(location.search).get("src")||"").replace(/[\r\n]/g," ").trim().slice(0,30)}catch(e){}
+var SRC=(function(){var v="";try{var q=new URLSearchParams(location.search);v=(q.get("src")||q.get("utm_source")||"").replace(/[\r\n]/g," ").trim().slice(0,30)}catch(e){}
  try{if(v)sessionStorage.setItem("jobsrc",v);else v=sessionStorage.getItem("jobsrc")||""}catch(e){}return v})();
 var VID="";try{VID=localStorage.getItem("vid");if(!VID){VID=Date.now().toString(36)+Math.random().toString(36).slice(2,8);localStorage.setItem("vid",VID)}}catch(e){}
 var __tv={};
@@ -1079,7 +1080,7 @@ if(btn){
   if(a>max)return tpl(cfg("age_above","سنك أكبر من المطلوب، أكبر سن للتقديم {max} سنة"),{min:min,max:max});
   return ""}
 
- function nameError(){var n=en.value.trim().replace(/\s+/g," ");if(n.split(" ").filter(function(w){return w.length>=2}).length<3)return cfg("name_invalid","لازم تكتب اسمك ثلاثي");return nameMismatch(n,btn.getAttribute("data-gender"),"المصنع ده")}
+ function nameError(){var n=en.value.trim().replace(/\s+/g," ");if(n.split(" ").filter(function(w){return w.length>=2}).length<2)return cfg("name_invalid2","اكتب اسمك الأول واسم عيلتك");return nameMismatch(n,btn.getAttribute("data-gender"),"المصنع ده")}
  function showField(i,id,m){setErr(id,m);i.classList.toggle("bad",!!m);i.setAttribute("aria-invalid",m?"true":"false")}
  en.addEventListener("input",function(){showField(en,"e_n",nameError())});en.addEventListener("blur",function(){showField(en,"e_n",nameError())});
  et.addEventListener("input",function(){var t=dg(et.value).replace(/[\s-]/g,"");showField(et,"e_t",EG.test(t)?"":cfg("phone_invalid","الرقم ناقص، اكتب رقم واتساب مصري صحيح"))});
