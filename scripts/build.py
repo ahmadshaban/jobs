@@ -58,6 +58,21 @@ def transport_form_notice(j):
     internal='المواصلات المتاحة داخلية فقط. ' if kind=="internal" else ''
     return '<aside class="transport-before-submit" role="note"><h2>مهم قبل التقديم: المواصلات</h2><p>'+esc(internal+transport_notice(j))+'</p></aside>'
 
+def form_facts_line(j):
+    """سطر مختصر للسكن والمواصلات فوق زرار التقديم — عشان المعلومة تفضل واضحة من غير ما تزقّ الزرار تحت الشاشة."""
+    bits = []
+    k = transport_kind(j)
+    if k == "internal":
+        bits.append("🚌 مواصلات داخلية فقط")
+    elif k == "none":
+        bits.append("🚌 من غير مواصلات")
+    h = str(j.get("السكن") or "")
+    if "متوفر" in h or "متاح" in h:
+        bits.append("🏠 سكن متوفر")
+    elif h.strip() and "غير" in h:
+        bits.append("🏠 من غير سكن")
+    return '<p class="form-facts">' + " · ".join(bits) + '</p>' if bits else ""
+
 def configured(text):
     pairs={"📍 اختار منطقتك":"home_heading","💬 اسأل على الواتساب":"question_label","قدّم دلوقتي":"apply_label","اشتغلي أونلاين من موبايلك":"cc_heading","مسوّقة في فريق التوظيف":"cc_job_title","🚌 مهم قبل التقديم":"transport_title"}
     for old,key in pairs.items():text=text.replace(old,esc(DASH_CONFIG.get(key,old)))
@@ -305,7 +320,7 @@ def layout(title, desc, body, prefix, variant, canonical, json_ld=None, noindex=
 <meta name="theme-color" content="#e9eef7">
 <link rel="manifest" href="{prefix}manifest.json">
 {font_link}
-<link rel="stylesheet" href="{prefix}style.css?v=20261213d">
+<link rel="stylesheet" href="{prefix}style.css?v=20261213e">
 <link rel="stylesheet" href="{prefix}menu.css?v=20261129f">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏭</text></svg>">
 {ld}
@@ -731,12 +746,13 @@ def build_apply_page(j, root, prefix_depth="../../"):
 <div class="field"><label for="f_a">🔢 سنك<em class="req">*</em></label><div class="err" id="e_a"></div><input id="f_a" inputmode="numeric" maxlength="2" placeholder="مثال: 25"><small class="hint">{age_hint2}</small></div>
 <div class="field"><label for="f_t">📲 رقم الواتساب<em class="req">*</em></label><div class="err" id="e_t"></div><input id="f_t" type="tel" inputmode="tel" maxlength="15" placeholder="01XXXXXXXXX"><small class="hint">اكتب رقم فيه واتساب</small><small class="hint privacy-hint">🔒 رقمك هيستخدم للتواصل بخصوص الوظيفة بس، ومش هيتشارك مع حد</small></div>
 
+{form_facts_line(j)}
 <p class="same-day-note">ملاحظة: المقابلة واستلام الشغل في نفس اليوم، مش مضطر تروح وترجع تاني.</p>
-{transport_form_notice(j)}
 <div class="sub" id="handoffNote">راجع بياناتك قبل التقديم. واتساب هيفتح برسالتك جاهزة، ابعتها عشان نتابع معاك.</div>
 <a class="btn btn-wa" id="applyBtn" href="{esc(wa_direct)}" rel="nofollow"
  data-gender="{esc(j.get("الفئة"))}" data-phone="{PHONE}" data-area="{esc(j.get('المنطقة'))}" data-factory="{esc(jtitle(j))}" data-sal="{esc(salary_line(j))}" data-multi="{1 if multi else 0}"{age_attrs}>
 <span class="waic">✓</span> قدّم دلوقتي وكمل على واتساب</a>
+{transport_form_notice(j)}
 
 </div></div>"""
     body += footer()
