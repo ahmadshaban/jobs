@@ -542,3 +542,12 @@ body .seg button.on,body[data-variant] .seg button.on{
 body .area-card .cnt,body .area-card .pay,body .area-card .dailysub,body .area-card .go{
  box-shadow:none!important;border:0!important;background:transparent!important;padding:0!important;
 }
+/* ==== v14: زرار التقديم ظاهر دايمًا فوق الشاشة + سطر مختصر للسكن والمواصلات ==== */
+body.pg-apply #applyBtn{
+ position:sticky!important;bottom:6px!important;z-index:6!important;
+ box-shadow:0 6px 16px rgba(16,37,58,.28),0 1px 0 rgba(255,255,255,.25) inset!important;
+}
+body.pg-apply .form-facts{
+ margin:6px 0 4px!important;font-size:11.5px;font-weight:800;color:#17376A;
+ background:#EEF3FA;border:1px solid #D7E1EE;border-radius:8px;padding:5px 8px;text-align:center;
+}
