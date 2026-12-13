@@ -554,3 +554,12 @@ body.pg-apply .form-facts{
 /* ==== v15: زرار تقديم جوه أول شاشة صفحة الوظيفة ==== */
 body.pg-job .job-cta-top{display:block!important;text-align:center;margin:10px 0 4px!important;font-size:15px!important;min-height:46px;line-height:46px;padding:0 14px!important;border-radius:12px!important}
 body.pg-job .job-cta-hint{text-align:center;font-size:11px;color:#5B6C80;margin:0 0 6px}
+
+/* زرار الرئيسية: شوف كل الوظايف المتاحة */
+.home-cta{display:block!important;text-align:center;margin:12px auto 4px!important;max-width:560px;font-size:16px!important;min-height:52px;line-height:52px;padding:0 16px!important;border-radius:14px!important;font-weight:800!important}
+.wrap .home-cta{width:100%}
+.areas-f{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.areas-f::-webkit-scrollbar{display:none}
+.achip{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:999px;background:#fff;border:1px solid #dfe6e2;color:#1f3b32;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit}
+.achip.on{background:#0E5A40;color:#fff;border-color:#0E5A40}
+.achip small{opacity:.75;font-size:11px}
