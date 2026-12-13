@@ -440,3 +440,77 @@ body .job .tag.edited,body .tag.edited{background:#fdf1dc!important;color:#8a5a0
 .hero-card .hero-top h1{flex:1;min-width:0}
 .hero-card .hero-top .tag{flex:0 0 auto;margin-top:6px;font-size:11px!important;font-weight:900;padding:3px 10px!important;border-radius:999px!important;white-space:nowrap;box-shadow:none!important;background:#E0ECFF!important;border:1px solid #C3D8FA!important;color:#1D4ED8!important}
 .hero-card .hero-top .tag.edited{background:#FDF1DC!important;border:1px solid #EBD9B4!important;color:#8A5A00!important}
+/* ==== الكروت: أبيض نضيف + عمق متطبّق: الصفحة ← الكارت ← الخانات ← الأيقونات ==== */
+body .job,body .job:nth-child(even),body .job.done,body .area-card{
+ background:#FFFFFF!important;
+ border:1px solid #E6E8EB!important;
+ box-shadow:0 7px 0 #DBD0AC,0 18px 26px -6px #10253a4d,0 34px 52px -18px #10253a6b!important;
+}
+@media(hover:hover){body .job:hover,body .area-card:hover{background:#FFFFFF!important;border-color:#D5D9DE!important;box-shadow:0 7px 0 #DBD0AC,0 22px 30px -6px #10253a55,0 38px 56px -18px #10253a75!important}}
+body .job:active,body .area-card:active{background:#F7F8FA!important;border-color:#C9CFD6!important}
+/* الخانات والشرايط والشارات جوه الكارت: كل واحدة مرتفعة عن الكارت شوية */
+body .job .sal,body .job .card-hours,body .job .bchip,body .job .tag,body .area-card .cnt,body .area-card .go{
+ box-shadow:0 1px 1px #10253a24,0 4px 7px -2px #10253a2b!important;
+}
+body .job .sal{box-shadow:0 2px 3px #10253a29,0 8px 14px -5px #10253a38!important}
+body .job .apply-hint,body .area-card .go{box-shadow:0 1px 1px #10253a1f,0 3px 6px -2px #10253a2b!important}
+/* الأيقونات (الإيموجي) جوه الشارات والشرايط: ظل خفيف تحتها */
+body .job .bchip,body .job .tag,body .job .meta span,body .area-card .ic{text-shadow:0 1px 1px #10253a2e}
+/* ==== موبايل ٣٩٠: الموقع كله بمقاس أهدى + حدود وظل + هوا حوالين كل كارت ==== */
+@media(max-width:480px){
+ body,body[data-variant]{font-size:12.8px;line-height:1.6}
+ .wrap{padding-left:15px;padding-right:15px}
+ body .top{padding:8px 0!important}
+ body .top .logo{width:34px;height:34px;font-size:18px!important}
+ body .top h1{font-size:14.5px!important}
+ body .top .badge-live{font-size:9.5px!important;padding:3px 8px!important}
+ body .step{padding:5px 3px!important;font-size:10px!important}
+ body .step b{font-size:10px!important}
+ body .sec{margin:12px 0 8px!important}
+ body .sec h2{font-size:14px!important}
+ body .sec small{font-size:10.5px!important}
+ body .area-card{min-height:94px!important;padding:10px!important;border-radius:13px!important}
+ body .area-card h3{font-size:13.5px!important;margin:2px 0!important}
+ body .area-card .cnt,body .area-card .pay,body .area-card .dailysub{font-size:10.5px!important}
+ body .area-card .ic{font-size:15px!important}
+ body .area-card .go{width:27px;height:27px;font-size:13px}
+ body .job{padding:11px!important;border-radius:13px!important}
+ body .job h3{font-size:13.5px!important;line-height:1.5!important}
+ body .job .meta{font-size:10.5px!important;gap:6px!important;margin:4px 0!important}
+ body .job .sal{padding:5px 9px!important;margin:6px 0!important}
+ body .job .sal b{font-size:15px!important}
+ body .job .sal small{font-size:10px!important}
+ body .job .tag{font-size:9px!important;padding:2px 7px!important}
+ body .job .bchip{font-size:10.5px!important;padding:3px 8px!important}
+ body .job .card-hours{font-size:11px!important;padding:3px 8px!important;margin:4px 0!important}
+ body .job .apply-hint{font-size:11.5px!important;margin-top:6px!important;padding-top:6px!important}
+ body .seg button{font-size:11.5px!important;min-height:36px!important;padding:5px 6px!important}
+ body .share-prominent summary{font-size:11.5px!important;min-height:40px!important}
+ body.pg-job .hero-card{padding:12px 0 15px}
+ body.pg-job .hero-card h1{font-size:16px;line-height:1.45}
+ body.pg-job .chip{font-size:11px;padding:3px 9px}
+ body.pg-job .share-prominent{background:#FFFFFF;border:1px solid #E6E8EB;border-radius:14px;box-shadow:0 2px 0 #E9ECF0,0 7px 14px -5px #10253a2b;margin-top:10px}
+ body.pg-job .sal-hero{margin:-12px 15px 0;padding:13px 12px;background:#FFFFFF!important;border:1px solid #E6E8EB;border-radius:16px;box-shadow:0 3px 0 #E9ECF0,0 11px 20px -7px #10253a38!important}
+ body.pg-job .sal-hero .big{font-size:21px}
+ body.pg-job .panel{padding:12px 13px;margin-top:12px;background:#FFFFFF!important;border:1px solid #E6E8EB;border-radius:14px;box-shadow:0 3px 0 #E9ECF0,0 10px 18px -7px #10253a33!important}
+ body.pg-job .panel h2{font-size:13px;margin-bottom:8px;line-height:1.6}
+ body.pg-job .row{padding:6px 0;gap:7px}
+ body.pg-job .row .ic{font-size:15px;width:22px}
+ body.pg-job .row small{font-size:11.5px}
+ body.pg-job .row b{font-size:12px;line-height:1.6}
+ body.pg-job .shift-opt{font-size:12px;padding:8px 10px;box-shadow:0 1px 1px #10253a1f,0 4px 8px -3px #10253a2b}
+ body.pg-job .shift-opt small{font-size:11px}
+ body.pg-job .btn-call{font-size:12.5px;padding:10px 12px;box-shadow:0 2px 0 #dfe6ef,0 8px 14px -6px #10253a33}
+ body .foot{margin-top:26px!important;padding:14px 12px 6px!important;font-size:11px!important}
+ body .foot .livenote{font-size:10.5px!important}
+ body .bottombar{padding:6px!important}
+ body .bottombar .btn{min-height:44px!important;font-size:13px!important;padding:8px 10px!important}
+}
+/* ==== مسافة فوق عنوان صفحة الوظيفة (وشاشات اللي فيها نوتش) ==== */
+@media(max-width:480px){
+ html{scroll-padding-top:74px}
+ body.pg-job{padding-top:env(safe-area-inset-top,0px)}
+ body.pg-job .hero-card{padding-top:calc(18px + env(safe-area-inset-top,0px))!important;padding-bottom:15px!important}
+ body.pg-job .hero-card h1{margin-top:4px}
+ body.pg-job .hero-card .chips{margin-top:8px}
+}
