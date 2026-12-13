@@ -132,13 +132,35 @@ def parse_shifts(txt):
             out.append(s)
     return out
 
+AR2EN = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
+
+def split_contact(raw):
+    """يفصل اسم المسؤول عن الرقم وينضّف الرقم ليكون أرقام فقط.
+    أي رقم ناقص أو وهمي (زي 00000) يرجّع رقم الموقع بدل رابط اتصال مكسور."""
+    s = str(raw or "").translate(AR2EN).strip()
+    name = ""
+    m = re.match(r"^([^\d]{2,}?)\s*[:\-–]\s*(.+)$", s)
+    if m:
+        name = m.group(1).strip(" :،-–")
+        s = m.group(2)
+    d = re.sub(r"\D", "", s)
+    if len(d) < 8 or len(set(d)) == 1:
+        d = PHONE
+    if d.startswith("20") and len(d) == 12:
+        d = "0" + d[2:]
+    return name, d
+
 def parse_contacts(j):
     out = []
     if j.get("أرقام التواصل"):
         for line in str(j["أرقام التواصل"]).split("\n"):
             p = [x.strip() for x in line.split("|")]
-            if p[0]:
-                out.append({"name": p[0] if len(p) > 1 and p[1] else "", "phone": p[1] if len(p) > 1 and p[1] else p[0]})
+            if len(p) > 1 and p[1]:
+                name, phone = split_contact(p[1])
+                out.append({"name": p[0] or name, "phone": phone})
+            elif p[0]:
+                name, phone = split_contact(p[0])
+                out.append({"name": name, "phone": phone})
     return out
 
 P30, P26 = "مرتب 30 يوم", "مرتب 26 يوم"
