@@ -11,6 +11,7 @@ from data import (SHEET_ID, PHONE, SITE_BASE, SITE_NAME, SITE_NAME_CC,
                   parse_shifts, parse_contacts, pays, pay_score, hours_only, num_of)
 
 OUT = os.environ.get("OUT_DIR", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site"))
+BUILD_STAMP = datetime.datetime.utcnow().strftime("%Y%m%d%H%M%S")
 TODAY = datetime.date.today()
 SHOW_APPLY_FORM = False  # لو عايز الزرار يفتح الفورم بدل ما تكون ظاهرة: خليها False
 APPLY_FLOW_PAGE = True  # "قدّم دلوقتي" يفتح صفحة فورم مستقلة
@@ -278,6 +279,7 @@ def layout(title, desc, body, prefix, variant, canonical, json_ld=None, noindex=
 <meta property="og:image:height" content="280">
 <meta property="og:image:alt" content="عمال على خط تعبئة برطمانات، من صورة الإعلان">'''
     ld = f'<script type="application/ld+json">{json.dumps(json_ld, ensure_ascii=False)}</script>' if json_ld else ""
+    vc = ('<script>window.__JG_BUILD="' + BUILD_STAMP + '";(function(){try{fetch("' + prefix + 'version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.__JG_BUILD){var k="jgv_"+j.v;if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,"1");location.reload()}}}).catch(function(){})}catch(e){}})();</script>')
     return f"""<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -304,6 +306,7 @@ def layout(title, desc, body, prefix, variant, canonical, json_ld=None, noindex=
 </head>
 <body class="{page_cls}" data-variant="{variant}" data-prefix="{prefix}">
 {SPLASH_HTML}
+{vc}
 {configured(body)}
 <script>window.JG_CONFIG={json.dumps(({k:v for k,v in DASH_CONFIG.items() if k not in ['whatsapp','followup_template','consent_text','save_failure']} if variant=='cc' else {k:v for k,v in DASH_CONFIG.items() if k not in ['consent_text','save_failure']}),ensure_ascii=False).replace(chr(60),chr(92)+'u003c')};</script>
 <script src="{prefix}app.js?v=20261129f" defer></script>
@@ -1193,6 +1196,8 @@ def write_compact_preview_trial():
     shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site", "jobs-preview-worker-compact-20261121.jpg"), os.path.join(OUT, "jobs-preview-worker-compact-20261121.jpg"))
 
 def main():
+    os.makedirs(OUT, exist_ok=True)
+    with open(os.path.join(OUT, "version.json"), "w", encoding="utf-8") as _vf: json.dump({"v": BUILD_STAMP}, _vf)
     load_dashboard_config()
     local_jobs = os.environ.get("JOBS_CSV")
     if local_jobs:
