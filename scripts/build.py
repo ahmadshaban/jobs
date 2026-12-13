@@ -497,6 +497,48 @@ def seg_filter():
 <button type="button" data-cat="g">👩 بنات</button>
 </div></div>"""
 
+SECURITY_AREA = "الأمن والحراسة"
+AREA_ICON = {SECURITY_AREA: "🛡️"}
+
+def area_icon(c):
+    return AREA_ICON.get(c, "🏭")
+
+def security_card(j, prefix):
+    import html as _h
+    url = f"{prefix}jobs/{j.get('__jid') or job_id(j)}/"
+    badges = [x.strip() for x in str(j.get("شارات") or j.get("ملاحظات") or "").split("·") if x.strip()]
+    badge_html = "".join(f'<span class="tag">{esc(x)}</span>' for x in badges)
+    chips = []
+    lines = []
+    for key, icon in (("السكن", "🏠"), ("المواصلات", "🚌"), ("وجبة", "🍽️")):
+        v = str(j.get(key) or "").strip()
+        if not v:
+            continue
+        head, _, rest = v.partition("|")
+        chips.append(f'<span class="bchip">{icon} {esc(head.strip())}</span>')
+        if rest.strip():
+            lines.append(f"المواصلات: {rest.strip()}")
+    for part in str(j.get("طبيعة العمل") or "").split("·"):
+        if part.strip():
+            lines.append(part.strip())
+    if str(j.get("السن") or "").strip():
+        lines.append("السن: " + str(j.get("السن")).strip())
+    req = str(j.get("المؤهل") or "").strip()
+    lines_html = "".join(f'<div class="card-hours">{esc(x)}</div>' for x in lines)
+    sal = str(j.get("المرتب") or "").strip()
+    sal_sub = str(j.get("تفاصيل المرتب") or "").strip()
+    hours = str(j.get("الشفت") or "").strip()
+    return f"""<a class="job" data-cat="m" data-pay="m" href="{url}">
+<div class="ttl badge-slot"><h3>{esc(jtitle(j))}</h3>{corner_html(j)}</div>
+<div class="meta"><span>📍 {esc(SECURITY_AREA)}</span><span>👥 {esc(j.get('الفئة'))}</span>{badge_html}</div>
+{f'<div class="card-hours">الوردية: {esc(hours)}</div>' if hours else ''}
+<div class="sal"><b>{esc(sal)}</b><small>{esc(sal_sub)}</small></div>
+<div class="benefits">{"".join(chips)}</div>
+{lines_html}
+{f'<div class="card-hours" style="color:#0E5A40;font-weight:700">المطلوب: {esc(req)}</div>' if req else ''}
+<div class="apply-hint">💬 دوس هنا تشوف التفاصيل وتقدّم <span class="chev">‹</span></div>
+</a>"""
+
 def area_title_html(c):
     if " - " in c:
         main, sub = c.split(" - ", 1)
@@ -558,7 +600,7 @@ def build_variant(jobs_open, variant, jobs_done=None):
         pay_hint = f"لحد {max(nums):,} ج" if nums else ""
         areas_html += f"""<a class="area-card" href="regions/{slug}/">
 <span class="go">‹</span>
-<span class="ic">🏭</span>
+<span class="ic">{area_icon(c)}</span>
 {area_title_html(c)}
 <span class="cnt">{len(js)} وظيفة مفتوحة</span>
 {f'<span class="pay">💰 {pay_hint}</span>' if pay_hint else ''}
@@ -580,10 +622,10 @@ def build_variant(jobs_open, variant, jobs_done=None):
         slug = city_slug(c)
         rdir = os.path.join(root, "regions", slug)
         os.makedirs(rdir, exist_ok=True)
-        cards = "".join(job_card(j, "../../") for j in sort_jobs(groups_all.get(c, [])))
+        cards = "".join((security_card(j, "../../") if c == SECURITY_AREA and not is_done(j) else job_card(j, "../../")) for j in sort_jobs(groups_all.get(c, [])))
         body = header("../../", variant)
         body += f"""<div class="wrap"><a class="bc2" href="../../index.html">→ رجوع للرئيسية</a></div>
-<div class="wrap"><div class="sec"><h1>🏭 وظائف مصانع في {esc(c)}</h1><span class="ln"></span><small>{len(js)} وظيفة</small></div></div>
+<div class="wrap"><div class="sec"><h1>{area_icon(c)} وظائف {esc(c) if c==SECURITY_AREA else "مصانع في "+esc(c)}</h1><span class="ln"></span><small>{len(js)} وظيفة</small></div></div>
 <div class="wrap">{sharing_tools(js,variant,c,"regions/"+slug+"/")}</div>
 {seg_filter()}
 {segpay_filter() if slug == "10th-ramadan" else ""}
@@ -595,7 +637,7 @@ def build_variant(jobs_open, variant, jobs_done=None):
         nums = [best_salary_num(x) for x in js if best_salary_num(x)]
         paybit = f"مرتبات لحد {max(nums):,} جنيه. " if nums else ""
         desc = f"{len(js)} وظيفة مصنع مفتوحة في {c} للشباب والبنات. {paybit}قدّم على الواتساب واستلم الشغل في نفس اليوم."
-        doc = layout(f"وظائف مصانع في {c} - {len(js)} وظيفة مفتوحة", desc, body, "../../", variant, SITE_BASE + f"regions/{slug}/", noindex=noindex, page_cls="pg-region")
+        doc = layout(f"وظائف {c} - {len(js)} وظيفة مفتوحة", desc, body, "../../", variant, SITE_BASE + f"regions/{slug}/", noindex=noindex, page_cls="pg-region")
         with open(os.path.join(rdir, "index.html"), "w", encoding="utf-8") as f:
             f.write(doc)
 
