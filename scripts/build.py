@@ -215,6 +215,46 @@ def wa_apply_link(j, shifts_line=None):
     import urllib.parse
     return "https://wa.me/" + PHONE + "?text=" + urllib.parse.quote("\n".join(lines))
 
+SPLASH_HTML = """
+<style>
+#jg-splash{position:fixed;inset:0;z-index:99999;background:#0E5A40;display:flex;align-items:center;justify-content:center;transition:opacity .25s ease}
+#jg-splash .in{display:flex;flex-direction:column;align-items:center;gap:14px;padding:24px;text-align:center}
+#jg-splash .logo{width:96px;height:96px;border-radius:22px;background:#0A4532;display:flex;align-items:center;justify-content:center;font-size:48px;line-height:1;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+#jg-splash .ring{width:44px;height:44px;border-radius:50%;border:4px solid rgba(255,255,255,.25);border-top-color:#fff;animation:jgspin .8s linear infinite}
+@keyframes jgspin{to{transform:rotate(360deg)}}
+#jg-splash .txt{color:#fff;font:700 18px/1.4 Tajawal,Tahoma,Arial,sans-serif}
+#jg-splash .pct{color:#fff;font:800 22px/1 Tajawal,Tahoma,Arial,sans-serif;letter-spacing:.5px}
+#jg-splash .bar{width:180px;height:6px;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden}
+#jg-splash .bar i{display:block;height:100%;width:0;background:#fff;border-radius:99px;transition:width .2s ease}
+@media (max-width:420px){#jg-splash .logo{width:82px;height:82px;font-size:42px}#jg-splash .txt{font-size:16px}}
+</style>
+<div id="jg-splash" role="status" aria-live="polite">
+<div class="in">
+<div class="logo">&#127981;</div>
+<div class="ring"></div>
+<div class="txt">&#1580;&#1575;&#1585;&#1610; &#1575;&#1604;&#1578;&#1581;&#1605;&#1610;&#1604;...</div>
+<div class="pct"><span id="jg-pct">0</span>%</div>
+<div class="bar"><i id="jg-bar"></i></div>
+</div>
+</div>
+<script>
+(function(){
+var el=document.getElementById('jg-splash');if(!el)return;
+var num=document.getElementById('jg-pct'),bar=document.getElementById('jg-bar');
+var exp=1,got={},finished=false;
+function refresh(){var n=Object.keys(got).length;if(n>exp)exp=n;var p=Math.min(99,Math.round(n/exp*100));num.textContent=p;bar.style.width=p+'%'}
+function add(u){if(finished||got[u])return;got[u]=1;refresh()}
+function count(){exp=1+document.querySelectorAll('script[src],link[rel=stylesheet],link[rel=preload][as=font]').length;refresh()}
+add(location.href);
+try{new PerformanceObserver(function(l){l.getEntries().forEach(function(e){var t=e.initiatorType;if(t==='script'||t==='link'||t==='css'||t==='other'||/\.(js|css|woff2)(\?|$)/.test(e.name))add(e.name)})}).observe({type:'resource',buffered:true})}catch(e){}
+document.addEventListener('DOMContentLoaded',count);
+function hide(){if(finished)return;finished=true;num.textContent=100;bar.style.width='100%';el.style.opacity='0';setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el)},260)}
+if(document.readyState==='complete')hide();else window.addEventListener('load',hide);
+setTimeout(hide,9000);
+})();
+</script>
+"""
+
 def layout(title, desc, body, prefix, variant, canonical, json_ld=None, noindex=False, og_title=None, page_cls="", share_main=False):
     name = SITE_NAME_CC if variant == "cc" else SITE_NAME
     if variant == "cc":
@@ -263,6 +303,7 @@ def layout(title, desc, body, prefix, variant, canonical, json_ld=None, noindex=
 {ld}
 </head>
 <body class="{page_cls}" data-variant="{variant}" data-prefix="{prefix}">
+{SPLASH_HTML}
 {configured(body)}
 <script>window.JG_CONFIG={json.dumps(({k:v for k,v in DASH_CONFIG.items() if k not in ['whatsapp','followup_template','consent_text','save_failure']} if variant=='cc' else {k:v for k,v in DASH_CONFIG.items() if k not in ['consent_text','save_failure']}),ensure_ascii=False).replace(chr(60),chr(92)+'u003c')};</script>
 <script src="{prefix}app.js?v=20261129f" defer></script>
@@ -488,7 +529,7 @@ def build_variant(jobs_open, variant, jobs_done=None):
         origin=(os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","cc-"+asset) if variant=="cc" and asset.startswith("icon-") else os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","site",asset)) if asset!="sw.js" else os.path.join(OUT,"sw.js")
         dest=os.path.join(root,asset)
         if os.path.abspath(origin)!=os.path.abspath(dest):shutil.copy(origin,dest)
-    manifest={"id":"/jobs/apps/cc" if variant=="cc" else "/jobs/apps/main","lang":"ar","dir":"rtl","name":SITE_NAME_CC if variant=="cc" else SITE_NAME,"short_name":"Job Gate CC" if variant=="cc" else "Job Gate","start_url":"./index.html?app="+("cc" if variant=="cc" else "main"),"scope":"./","display":"standalone","background_color":"#e9eef7","theme_color":"#e9eef7","icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png"}]}
+    manifest={"id":"/jobs/apps/cc" if variant=="cc" else "/jobs/apps/main","lang":"ar","dir":"rtl","name":SITE_NAME_CC if variant=="cc" else SITE_NAME,"short_name":"Job Gate CC" if variant=="cc" else "Job Gate","start_url":"./index.html?app="+("cc" if variant=="cc" else "main"),"scope":"./","display":"standalone","background_color":"#0E5A40","theme_color":"#e9eef7","icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png"}]}
     with open(os.path.join(root,"manifest.json"),"w",encoding="utf-8") as mf:json.dump(manifest,mf,ensure_ascii=False)
     order, groups = group_by_city(jobs_open)
     groups_all = group_by_city(jobs_open + jobs_done)[1]
@@ -1052,11 +1093,9 @@ document.addEventListener("click",function(e){
     legacy_cc={"id":"/jobs/apps/cc","name":"Job Gate CC","short_name":"Job Gate CC","start_url":"./cc/index.html?app=cc","scope":"./cc/","display":"standalone","icons":[{"src":"cc/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"cc/icon-512.png","sizes":"512x512","type":"image/png"}]}
     with open(os.path.join(OUT,"manifest-cc.json"),"w",encoding="utf-8") as f:json.dump(legacy_cc,f,ensure_ascii=False)
     # Network-first caching replaces the old worker and labels offline copies.
-    sw = r"""const CACHE='jobgate-v33-'+new URL(self.registration.scope).pathname;
-self.addEventListener('install',()=>self.skipWaiting());
-self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k!==CACHE&& !k.startsWith('jobgate-v33-'))await caches.delete(k);await self.clients.claim()})()));
-self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==self.location.origin)return;
-e.respondWith((async()=>{const c=await caches.open(CACHE);const asset=/\.(?:woff2|png|webp|css|js)$/.test(new URL(e.request.url).pathname);if(asset){const cached=await c.match(e.request);if(cached)return cached}try{const r=await fetch(e.request,{cache:"no-cache"});if(r.ok){await c.put(e.request,r.clone())}return r}catch(_){const saved=await c.match(e.request);if(saved)return saved;return new Response('<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>الاتصال بالإنترنت</title><body style="font:20px Tahoma;padding:32px;background:#F2F5F8;color:#0E5A40"><h1>أنت مش متصل بالنت</h1><p>الصفحة دي مش محفوظة. اتصل بالنت وحدّث الصفحة.</p></body></html>',{headers:{'Content-Type':'text/html;charset=utf-8'}})}})())});"""
+    sw = r"""self.addEventListener('install',()=>self.skipWaiting());
+self.addEventListener('activate',e=>e.waitUntil((async()=>{try{for(const k of await caches.keys())await caches.delete(k)}catch(_){}try{await self.registration.unregister()}catch(_){}const cs=await self.clients.matchAll({type:'window'});cs.forEach(c=>{try{c.navigate(c.url)}catch(_){}})})()));
+"""
     with open(os.path.join(OUT, "sw.js"), "w", encoding="utf-8") as f:f.write(sw)
 
 
@@ -1188,3 +1227,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
