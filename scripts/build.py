@@ -239,7 +239,12 @@ def splash_html(prefix):
 <div class="bar"><i id="jg-bar"></i></div>
 </div>
 </div>
-<script>
+
+""").replace("__PREFIX__", prefix)
+
+
+def splash_script():
+    return r"""<script>
 (function(){
 var el=document.getElementById('jg-splash');if(!el)return;
 var num=document.getElementById('jg-pct'),bar=document.getElementById('jg-bar');
@@ -254,8 +259,7 @@ function hide(){if(finished)return;finished=true;num.textContent=100;bar.style.w
 if(document.readyState==='complete')hide();else window.addEventListener('load',hide);
 setTimeout(hide,9000);
 })();
-</script>
-""").replace("__PREFIX__", prefix)
+</script>"""
 
 
 def layout(title, desc, body, prefix, variant, canonical, json_ld=None, noindex=False, og_title=None, page_cls="", share_main=False):
@@ -316,6 +320,7 @@ def layout(title, desc, body, prefix, variant, canonical, json_ld=None, noindex=
 {legacy_script}
 <script src="{prefix}pwa.js?v=20261129f" defer></script>
 <script src="{prefix}badges.js?v=20261204c" defer></script>
+{splash_script()}
 </body>
 </html>"""
 
