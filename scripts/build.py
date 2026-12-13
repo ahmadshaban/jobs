@@ -88,6 +88,8 @@ def city_base(j):
             return canon
     return c
 
+AREA_SLUG = {}
+
 def city_of(j):
     c = city_name(j)
     import data
@@ -465,7 +467,7 @@ def job_card(j, prefix):
     cat = "b" if ("بنات" in j.get("الفئة","") and "شباب" in j.get("الفئة","")) else ("g" if "بنات" in j.get("الفئة","") else "m")
     pay = "d" if is_daily(j) else "m"
     if is_done(j):
-        return f"""<div class="job done" data-cat="{cat}" data-pay="{pay}" data-area="{city_slug(city_of(j))}">
+        return f"""<div class="job done" data-cat="{cat}" data-pay="{pay}" data-area="{AREA_SLUG.get(id(j)) or city_slug(city_of(j))}">
 <div class="ttl badge-slot"><h3>{esc(jtitle(j))}</h3>{corner_html(j)}</div>
 <div class="meta"><span>📍 {esc(city_base(j))}</span><span>👥 {esc(j.get('الفئة'))}</span></div>
 {f'<div class="card-hours">الوردية: {esc(hours)}</div>' if hours else ''}
@@ -473,7 +475,7 @@ def job_card(j, prefix):
 {benefit_chips(j)}
 <div class="done-badge">✅ مكتملة دلوقتي — التقديم عليها اتقفل</div>
 </div>"""
-    return f"""<a class="job" data-cat="{cat}" data-pay="{pay}" data-area="{city_slug(city_of(j))}" data-added="{iso_day(j.get('تاريخ الإضافة'))}" data-edited="{iso_day(j.get('آخر تعديل'))}" href="{url}">
+    return f"""<a class="job" data-cat="{cat}" data-pay="{pay}" data-area="{AREA_SLUG.get(id(j)) or city_slug(city_of(j))}" data-added="{iso_day(j.get('تاريخ الإضافة'))}" data-edited="{iso_day(j.get('آخر تعديل'))}" href="{url}">
 <div class="ttl badge-slot"><h3>{esc(jtitle(j))}</h3>{corner_html(j)}</div>
 <div class="meta"><span>📍 {esc(city_base(j))}</span><span>👥 {esc(j.get('الفئة'))}</span></div>
 {f'<div class="card-hours">الوردية: {esc(hours)}</div>' if hours else ''}
@@ -543,7 +545,7 @@ def security_card(j, prefix):
     sal = str(j.get("المرتب") or "").strip()
     sal_sub = str(j.get("تفاصيل المرتب") or "").strip()
     hours = str(j.get("الشفت") or "").strip()
-    return f"""<a class="job" data-cat="m" data-pay="m" href="{url}">
+    return f"""<a class="job" data-cat="m" data-pay="m" data-area="{AREA_SLUG.get(id(j)) or city_slug(city_of(j))}" href="{url}">
 <div class="ttl badge-slot"><h3>{esc(jtitle(j))}</h3>{corner_html(j)}</div>
 <div class="meta"><span>📍 {esc(SECURITY_AREA)}</span><span>👥 {esc(j.get('الفئة'))}</span>{badge_html}</div>
 {f'<div class="card-hours">الوردية: {esc(hours)}</div>' if hours else ''}
@@ -599,7 +601,11 @@ def build_variant(jobs_open, variant, jobs_done=None):
     manifest={"id":"/jobs/apps/cc" if variant=="cc" else "/jobs/apps/main","lang":"ar","dir":"rtl","name":SITE_NAME_CC if variant=="cc" else SITE_NAME,"short_name":"Job Gate CC" if variant=="cc" else "Job Gate","start_url":"./index.html?app="+("cc" if variant=="cc" else "main"),"scope":"./","display":"standalone","background_color":"#0E5A40","theme_color":"#e9eef7","icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png"}]}
     with open(os.path.join(root,"manifest.json"),"w",encoding="utf-8") as mf:json.dump(manifest,mf,ensure_ascii=False)
     order, groups = group_by_city(jobs_open)
-    groups_all = group_by_city(jobs_open + jobs_done)[1]
+    order_all, groups_all = group_by_city(jobs_open + jobs_done)
+    AREA_SLUG.clear()
+    for _c in order_all:
+        for _j in groups_all[_c]:
+            AREA_SLUG[id(_j)] = city_slug(_c)
     for c in order:
         mark_duplicate_titles(groups[c])
         if c in groups_all: mark_duplicate_titles(groups_all[c])
