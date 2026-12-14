@@ -797,12 +797,12 @@ def build_job_page(j, root, variant, noindex):
 {f'<div class="alt">أو {esc(alt_sal)} — نظام 26 يوم + 4 أيام إجازة</div>' if alt_sal else ''}
 </div>"""
     # نسخة الكول سنتر ملهاش صفحة تقديم (apply/) — الزرار كان بيودّي 404 إنجليزي.
-    # فبيتشال منها وبيتحط مكانه سطر الكول سنتر (طلب أحمد 2026-12-14). الموقع الأصلي زي ما هو.
+    # فبيتشال منها وبيتحط مكانه سطر الكول سنتر (طلب أحمد 2026-12-14).
+    # والموقع الأصلي: الزرار العلوي «قدّم على الوظيفة دي» اتشال خلاص (طلب أحمد 2026-12-14 9:07 م)
+    # — الزرار الثابت اللي تحت «قدّم دلوقتي» هو الوحيد اللي بيفضل في الصفحة.
     done = is_done(j)
     if variant == "cc":
         body += '<div class="wrap"><p class="cc-apply-note">لو عايز تقدّم على الوظيفة دي، ممكن تقدّم من خلال الكول سنتر اللي بعتلك اللينك</p></div>'
-    else:
-        body += f'<div class="wrap"><a class="btn btn-wa job-cta-top" href="apply/"><span class="waic">💬</span> قدّم على الوظيفة دي</a><div class="job-cta-hint">املى 3 خانات بس — الاسم والسن ورقم الواتساب</div></div>'
     if multi:
         opts = ""
         for i, s in enumerate(shifts):
@@ -1350,4 +1350,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
