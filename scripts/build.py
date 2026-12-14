@@ -796,7 +796,13 @@ def build_job_page(j, root, variant, noindex):
 <div class="big">{esc(main_sal)}</div>
 {f'<div class="alt">أو {esc(alt_sal)} — نظام 26 يوم + 4 أيام إجازة</div>' if alt_sal else ''}
 </div>"""
-    body += f'<div class="wrap"><a class="btn btn-wa job-cta-top" href="apply/"><span class="waic">💬</span> قدّم على الوظيفة دي</a><div class="job-cta-hint">املى 3 خانات بس — الاسم والسن ورقم الواتساب</div></div>'
+    # نسخة الكول سنتر ملهاش صفحة تقديم (apply/) — الزرار كان بيودّي 404 إنجليزي.
+    # فبيتشال منها وبيتحط مكانه سطر الكول سنتر (طلب أحمد 2026-12-14). الموقع الأصلي زي ما هو.
+    done = is_done(j)
+    if variant == "cc":
+        body += '<div class="wrap"><p class="cc-apply-note">لو عايز تقدّم على الوظيفة دي، ممكن تقدّم من خلال الكول سنتر اللي بعتلك اللينك</p></div>'
+    else:
+        body += f'<div class="wrap"><a class="btn btn-wa job-cta-top" href="apply/"><span class="waic">💬</span> قدّم على الوظيفة دي</a><div class="job-cta-hint">املى 3 خانات بس — الاسم والسن ورقم الواتساب</div></div>'
     if multi:
         opts = ""
         for i, s in enumerate(shifts):
@@ -811,7 +817,6 @@ def build_job_page(j, root, variant, noindex):
     body += f'<div id="jobMeta" hidden data-factory="{esc(jtitle(j))}" data-area="{esc(j.get("المنطقة"))}"></div>'
     body += detail_rows(j)
 
-    done = is_done(j)
     cts = parse_contacts(j)
     if cts and variant == "main" and not done:
         cbtn = "".join(f'<a class="btn btn-call" href="tel:{esc(c["phone"])}">📞 {esc(c["name"] or "مسؤول التواصل")}<small>{esc(c["phone"])}</small></a>' for c in cts)
@@ -1269,6 +1274,44 @@ def write_compact_preview_trial():
         f.write(trial)
     shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site", "jobs-preview-worker-compact-20261121.jpg"), os.path.join(OUT, "jobs-preview-worker-compact-20261121.jpg"))
 
+def write_404_page():
+    """صفحة 404 بالعربي بدل صفحة جيت هب الإنجليزية.
+    جيت هب بيستخدم 404.html اللي في جذر الموقع لأي لينك مش موجود تحت /jobs/.
+    مفيش أي لينك خارجي فيها — الزرار بيرجع على الرئيسية بس."""
+    html = """<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>الصفحة دي مش موجودة | بوابة الوظائف</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:22px;background:#e9eef7;color:#17376a;font-family:Tajawal,"Segoe UI",Tahoma,Arial,sans-serif;text-align:center}
+.card{width:100%;max-width:420px;background:#fff;border:1px solid #cad4e1;border-radius:18px;padding:26px 20px 22px;box-shadow:0 10px 30px rgba(23,55,106,.08)}
+.num{font-size:58px;font-weight:900;line-height:1;color:#245a9f;letter-spacing:2px}
+h1{font-size:20px;margin:10px 0 6px}
+p{margin:0 0 18px;font-size:14px;line-height:1.8;color:#5b6c80}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:14px;background:#245a9f;color:#fff;text-decoration:none;font-weight:900;font-size:15px}
+.btn:active{opacity:.9}
+.foot{margin-top:16px;font-size:12px;color:#5b6c80}
+</style>
+</head>
+<body>
+<div class="card">
+<div class="num">404</div>
+<h1>الصفحة دي مش موجودة</h1>
+<p>يمكن الوظيفة دي اتقفلت أو اللينك قديم.<br>بس فيه وظايف تانية مفتوحة دلوقتي.</p>
+<a class="btn" href="/jobs/">شوف الوظايف المتاحة</a>
+<div class="foot">بوابة الوظائف</div>
+</div>
+</body>
+</html>
+"""
+    with open(os.path.join(OUT, "404.html"), "w", encoding="utf-8") as f:
+        f.write(html)
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     with open(os.path.join(OUT, "version.json"), "w", encoding="utf-8") as _vf: json.dump({"v": BUILD_STAMP}, _vf)
@@ -1286,6 +1329,7 @@ def main():
     print("rows:", len(jobs), "visible:", len(visible_jobs(jobs)), "open:", len(open_jobs))
     os.makedirs(OUT, exist_ok=True)
     write_static_files()
+    write_404_page()
     shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","site","jobs-preview-worker-20261121.jpg"), os.path.join(OUT,"jobs-preview-worker-20261121.jpg"))
     shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","site","recruitment-ad.webp"),os.path.join(OUT,"recruitment-ad.webp"))
     write_cc_jobs_page()
