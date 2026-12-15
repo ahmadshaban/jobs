@@ -611,7 +611,7 @@ def build_variant(jobs_open, variant, jobs_done=None):
     if root != OUT: shutil.copy(os.path.join(OUT,"menu.css"),os.path.join(root,"menu.css"))
     shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","site","sharing.js"),os.path.join(root,"sharing.js"))
     shutil.copytree(os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","site","fonts"),os.path.join(root,"fonts"),dirs_exist_ok=True)
-    for asset in ["pwa.js","badges.js","sw.js","icon-192.png","icon-512.png"]:
+    for asset in ["pwa.js","badges.js","featured-admin.js","sw.js","icon-192.png","icon-512.png"]:
         origin=(os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","cc-"+asset) if variant=="cc" and asset.startswith("icon-") else os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","site",asset)) if asset!="sw.js" else os.path.join(OUT,"sw.js")
         dest=os.path.join(root,asset)
         if os.path.abspath(origin)!=os.path.abspath(dest):shutil.copy(origin,dest)
