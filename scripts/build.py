@@ -90,6 +90,23 @@ def city_base(j):
 
 AREA_SLUG = {}
 
+# ---------- مصانع مميزة (بأمر أحمد 15/12/2026) ----------
+# المصدر الوحيد للحالة: عمود «الحالة» في شيت الوظايف (نفس اللي بيتحكم منه الأدمن).
+# أي مصنع حالته فيها «الأكثر تقديمًا» بياخد الشارة فوق وبيتقدّم أول قايمة منطقته.
+FEATURED_ORDER = ("مصنع كرتون", "مصنع تعبئة زيت وسمنه", "مصنع ألوميتال", "مصنع فريش", "مصنع نسيج")
+
+def feat_rank(j):
+    try:
+        return FEATURED_ORDER.index(jtitle(j).strip())
+    except ValueError:
+        return len(FEATURED_ORDER)
+
+def is_featured(j):
+    return is_urgent(j)
+
+def feat_html(j):
+    return '<span class="tag feat">★ الأكثر تقديمًا</span>' if is_featured(j) else ""
+
 def city_of(j):
     c = city_name(j)
     import data
@@ -191,7 +208,7 @@ def tags_html(j):
     badges.js بيعيد حسابها بتاريخ يوم فتح الصفحة ويظبط الترتيب."""
     t = []
     if is_daily(j): t.append('<span class="tag daily">💵 قبض يومي</span>')
-    if is_urgent(j): t.append('<span class="tag hot">🔥 الأكثر تقديمًا</span>')
+    if is_urgent(j) and not is_featured(j): t.append('<span class="tag hot">🔥 الأكثر تقديمًا</span>')
     return '<div class="tags">' + "".join(t) + '</div>' if t else ""
 
 def corner_html(j):
@@ -322,7 +339,7 @@ def layout(title, desc, body, prefix, variant, canonical, json_ld=None, noindex=
 <meta name="theme-color" content="#e9eef7">
 <link rel="manifest" href="{prefix}manifest.json">
 {font_link}
-<link rel="stylesheet" href="{prefix}style.css?v=20261213g">
+<link rel="stylesheet" href="{prefix}style.css?v=20261215a">
 <link rel="stylesheet" href="{prefix}menu.css?v=20261129f">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏭</text></svg>">
 {ld}
@@ -468,7 +485,7 @@ def job_card(j, prefix):
     pay = "d" if is_daily(j) else "m"
     if is_done(j):
         return f"""<div class="job done" data-cat="{cat}" data-pay="{pay}" data-area="{AREA_SLUG.get(id(j)) or city_slug(city_of(j))}">
-<div class="ttl badge-slot"><h3>{esc(jtitle(j))}</h3>{corner_html(j)}</div>
+<div class="ttl badge-slot"><h3>{esc(jtitle(j))}</h3>{feat_html(j)}{corner_html(j)}</div>
 <div class="meta"><span>📍 {esc(city_base(j))}</span><span>👥 {esc(j.get('الفئة'))}</span></div>
 {f'<div class="card-hours">الوردية: {esc(hours)}</div>' if hours else ''}
 {sal_html}
@@ -476,7 +493,7 @@ def job_card(j, prefix):
 <div class="done-badge">✅ مكتملة دلوقتي — التقديم عليها اتقفل</div>
 </div>"""
     return f"""<a class="job" data-cat="{cat}" data-pay="{pay}" data-area="{AREA_SLUG.get(id(j)) or city_slug(city_of(j))}" data-added="{iso_day(j.get('تاريخ الإضافة'))}" data-edited="{iso_day(j.get('آخر تعديل'))}" href="{url}">
-<div class="ttl badge-slot"><h3>{esc(jtitle(j))}</h3>{corner_html(j)}</div>
+<div class="ttl badge-slot"><h3>{esc(jtitle(j))}</h3>{feat_html(j)}{corner_html(j)}</div>
 <div class="meta"><span>📍 {esc(city_base(j))}</span><span>👥 {esc(j.get('الفئة'))}</span></div>
 {f'<div class="card-hours">الوردية: {esc(hours)}</div>' if hours else ''}
 {sal_html}
@@ -546,7 +563,7 @@ def security_card(j, prefix):
     sal_sub = str(j.get("تفاصيل المرتب") or "").strip()
     hours = str(j.get("الشفت") or "").strip()
     return f"""<a class="job" data-cat="m" data-pay="m" data-area="{AREA_SLUG.get(id(j)) or city_slug(city_of(j))}" href="{url}">
-<div class="ttl badge-slot"><h3>{esc(jtitle(j))}</h3>{corner_html(j)}</div>
+<div class="ttl badge-slot"><h3>{esc(jtitle(j))}</h3>{feat_html(j)}{corner_html(j)}</div>
 <div class="meta"><span>📍 {esc(SECURITY_AREA)}</span><span>👥 {esc(j.get('الفئة'))}</span>{badge_html}</div>
 {f'<div class="card-hours">الوردية: {esc(hours)}</div>' if hours else ''}
 <div class="sal"><b>{esc(sal)}</b><small>{esc(sal_sub)}</small></div>
@@ -644,7 +661,9 @@ def build_variant(jobs_open, variant, jobs_done=None):
         slug = city_slug(c)
         rdir = os.path.join(root, "regions", slug)
         os.makedirs(rdir, exist_ok=True)
-        cards = "".join((security_card(j, "../../") if c == SECURITY_AREA and not is_done(j) else job_card(j, "../../")) for j in sort_jobs(groups_all.get(c, [])))
+        # الترتيب: المصانع المميزة فوق الأول، وبعدها باقي الوظايف بالمرتب من الأعلى للأقل
+        _sorted = sorted(groups_all.get(c, []), key=lambda _j: (0, feat_rank(_j), -(best_salary_num(_j) or 0)) if is_featured(_j) else (1, 0, -(best_salary_num(_j) or 0)))
+        cards = "".join((security_card(j, "../../") if c == SECURITY_AREA and not is_done(j) else job_card(j, "../../")) for j in _sorted)
         body = header("../../", variant)
         body += f"""<div class="wrap"><a class="bc2" href="../../index.html">→ رجوع للرئيسية</a></div>
 <div class="wrap"><div class="sec"><h1>{area_icon(c)} وظائف {esc(c) if c==SECURITY_AREA else "مصانع في "+esc(c)}</h1><span class="ln"></span><small>{len(js)} وظيفة</small></div></div>
