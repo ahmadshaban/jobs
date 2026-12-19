@@ -55,3 +55,6 @@ html body .drawer .menu-heading,html body .drawer .admin-menu-group h2{margin:3p
 html body .drawer .drawer-grab-close{order:21;align-self:center;flex-shrink:0;width:34px!important;height:34px!important;min-width:34px!important;border:1px solid #ffffff40!important;border-radius:50%!important;background:#0E5A40!important;color:#fff!important;font-size:15px!important;line-height:1!important;margin:8px 0 4px!important;cursor:pointer!important;position:sticky!important;bottom:23px!important;z-index:2!important}
 html body .drawer .drawer-grab{order:22;align-self:stretch;flex-shrink:0;margin:0 -10px 0!important;padding:10px 0 8px!important;cursor:grab;touch-action:none;position:sticky!important;bottom:0!important;z-index:2!important;background:linear-gradient(160deg,#0E5A40 0%,#0A4532 100%)!important}
 html body .drawer .drawer-grab span{display:block;width:40px;height:5px;border-radius:3px;background:#ffffff8c;margin:0 auto}
+
+/* Safety: never let a drawer icon scale with the container even if this file is stale or blocked. */
+html body .drawer svg.contact-logo{width:26px!important;height:26px!important;max-width:26px!important;max-height:26px!important;flex:0 0 26px!important}

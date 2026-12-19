@@ -573,6 +573,5 @@ body .field input.bad,body .field select.bad,body.pg-apply .field input.bad{bord
 /* 2026-12-14: نسخة الكول سنتر — سطر بدل زرار التقديم (الزرار كان بيودّي صفحة مش موجودة) */
 body.pg-job .cc-apply-note{margin:0;padding:12px 14px;border-radius:12px;background:#eef3fb;border:1px solid #c5d2e4;color:#17376a;font-weight:800;font-size:14px;line-height:1.8;text-align:center}
 
-/* ===== شارة «مميز» — مصانع مختارة ===== */
-.tag.feat{background:#FFF3C4;color:#7A5A00;border:1px solid #E8C766;font-size:10.5px;padding:3px 9px;letter-spacing:0;white-space:nowrap}
-.job .ttl.badge-slot>.tag.feat{background:#FFF3C4!important;color:#7A5A00!important;border:1px solid #E8C766!important;letter-spacing:0;font-size:10.5px!important;padding:3px 9px!important;white-space:nowrap}
+/* Safety: drawer icons keep their size even if menu.css is missing or stale on a device. */
+html body .drawer svg.contact-logo{width:26px!important;height:26px!important;max-width:26px!important;max-height:26px!important;flex:0 0 26px!important;display:block}
