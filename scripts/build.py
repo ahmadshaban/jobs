@@ -90,23 +90,6 @@ def city_base(j):
 
 AREA_SLUG = {}
 
-# ---------- مصانع مميزة (بأمر أحمد 15/12/2026) ----------
-# المصدر الوحيد للحالة: عمود «الحالة» في شيت الوظايف (نفس اللي بيتحكم منه الأدمن).
-# أي مصنع حالته فيها «الأكثر تقديمًا» بياخد الشارة فوق وبيتقدّم أول قايمة منطقته.
-FEATURED_ORDER = ("مصنع كرتون", "مصنع تعبئة زيت وسمنه", "مصنع ألوميتال", "مصنع فريش", "مصنع نسيج")
-
-def feat_rank(j):
-    try:
-        return FEATURED_ORDER.index(jtitle(j).strip())
-    except ValueError:
-        return len(FEATURED_ORDER)
-
-def is_featured(j):
-    return is_urgent(j)
-
-def feat_html(j):
-    return '<span class="tag feat">★ الأكثر تقديمًا</span>' if is_featured(j) else ""
-
 def city_of(j):
     c = city_name(j)
     import data
@@ -208,7 +191,7 @@ def tags_html(j):
     badges.js بيعيد حسابها بتاريخ يوم فتح الصفحة ويظبط الترتيب."""
     t = []
     if is_daily(j): t.append('<span class="tag daily">💵 قبض يومي</span>')
-    if is_urgent(j) and not is_featured(j): t.append('<span class="tag hot">🔥 الأكثر تقديمًا</span>')
+    if is_urgent(j): t.append('<span class="tag hot">🔥 الأكثر تقديمًا</span>')
     return '<div class="tags">' + "".join(t) + '</div>' if t else ""
 
 def corner_html(j):
@@ -339,8 +322,8 @@ def layout(title, desc, body, prefix, variant, canonical, json_ld=None, noindex=
 <meta name="theme-color" content="#e9eef7">
 <link rel="manifest" href="{prefix}manifest.json">
 {font_link}
-<link rel="stylesheet" href="{prefix}style.css?v=20261215a">
-<link rel="stylesheet" href="{prefix}menu.css?v=20261129f">
+<link rel="stylesheet" href="{prefix}style.css?v=20261213g">
+<link rel="stylesheet" href="{prefix}menu.css?v=20261219a">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏭</text></svg>">
 {ld}
 </head>
@@ -352,7 +335,7 @@ def layout(title, desc, body, prefix, variant, canonical, json_ld=None, noindex=
 <script src="{prefix}app.js?v=20261213a" defer></script>
 {share_script}
 {legacy_script}
-<script src="{prefix}pwa.js?v=20261129f" defer></script>
+<script src="{prefix}pwa.js?v=20261219a" defer></script>
 <script src="{prefix}badges.js?v=20261204c" defer></script>
 {splash_script()}
 </body>
@@ -365,9 +348,9 @@ def header(prefix, variant):
     if variant != "cc":
         import urllib.parse
         question = urllib.parse.quote(DASH_CONFIG.get("question_template","السلام عليكم، عندي استفسار بخصوص الوظايف").replace("{company}",DASH_CONFIG.get("company_name","")))
-        drawer_links = f"""<a class="d-link contact-button" href="{prefix}cc-jobs/"><svg class="contact-logo" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 4a10 10 0 0 0-10 10v2h3v-2a7 7 0 0 1 14 0v2h3v-2A10 10 0 0 0 16 4Z"/><path fill="currentColor" d="M4 15h6v9H7a3 3 0 0 1-3-3v-6Z"/><path fill="currentColor" d="M22 15h6v6a3 3 0 0 1-3 3h-3v-9Z"/><path fill="currentColor" d="M26 21v2a4 4 0 0 1-4 4h-3v-2h3a2 2 0 0 0 2-2v-2Z"/><circle fill="currentColor" cx="16.5" cy="26" r="2.2"/></svg><span>كول سنتر تسويق وظائف<small class="menu-apply-hint">(دوس هنا للتفاصيل وطرق التقديم)</small></span></a><div class="d-sep"></div>
-<a class="d-link d-whatsapp contact-button" href="https://wa.me/{PHONE}?text={question}" rel="nofollow"><svg class="contact-logo" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 2a14 14 0 0 0-12 21L2 30l7-2A14 14 0 1 0 16 2Z"/><path fill="#0A4532" d="m10 8 3 5-2 2c2 3 3 4 6 5l2-2 5 3c-1 4-4 4-7 3-6-2-10-6-11-11 0-3 1-4 4-5Z"/></svg><span>واتساب للتواصل</span></a>
-<a class="d-link contact-button" href="https://www.facebook.com/share/1Kba7Asbx9/" target="_blank" rel="noopener"><svg class="contact-logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor"/><path fill="#0A4532" d="M18 29V18h4l1-5h-5v-2c0-2 1-3 3-3h2V4h-4c-5 0-7 3-7 7v2H9v5h3v11Z"/></svg><span>تابعنا على فيسبوك</span></a><div class="d-sep"></div>
+        drawer_links = f"""<a class="d-link contact-button" href="{prefix}cc-jobs/"><svg class="contact-logo" width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 4a10 10 0 0 0-10 10v2h3v-2a7 7 0 0 1 14 0v2h3v-2A10 10 0 0 0 16 4Z"/><path fill="currentColor" d="M4 15h6v9H7a3 3 0 0 1-3-3v-6Z"/><path fill="currentColor" d="M22 15h6v6a3 3 0 0 1-3 3h-3v-9Z"/><path fill="currentColor" d="M26 21v2a4 4 0 0 1-4 4h-3v-2h3a2 2 0 0 0 2-2v-2Z"/><circle fill="currentColor" cx="16.5" cy="26" r="2.2"/></svg><span>كول سنتر تسويق وظائف<small class="menu-apply-hint">(دوس هنا للتفاصيل وطرق التقديم)</small></span></a><div class="d-sep"></div>
+<a class="d-link d-whatsapp contact-button" href="https://wa.me/{PHONE}?text={question}" rel="nofollow"><svg class="contact-logo" width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 2a14 14 0 0 0-12 21L2 30l7-2A14 14 0 1 0 16 2Z"/><path fill="#0A4532" d="m10 8 3 5-2 2c2 3 3 4 6 5l2-2 5 3c-1 4-4 4-7 3-6-2-10-6-11-11 0-3 1-4 4-5Z"/></svg><span>واتساب للتواصل</span></a>
+<a class="d-link contact-button" href="https://www.facebook.com/share/1Kba7Asbx9/" target="_blank" rel="noopener"><svg class="contact-logo" width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor"/><path fill="#0A4532" d="M18 29V18h4l1-5h-5v-2c0-2 1-3 3-3h2V4h-4c-5 0-7 3-7 7v2H9v5h3v11Z"/></svg><span>تابعنا على فيسبوك</span></a><div class="d-sep"></div>
 <section class="public-admin-links" aria-label="الإدارة"><div class="menu-heading">الإدارة، دخول بكلمة السر</div>
 <a class="d-link" href="{prefix}stats.html">📊 الإحصائيات 🔒</a>
 <a class="d-link" href="{prefix}admin.html">⚙️ لوحة الإدارة 🔒</a></section>
@@ -485,7 +468,7 @@ def job_card(j, prefix):
     pay = "d" if is_daily(j) else "m"
     if is_done(j):
         return f"""<div class="job done" data-cat="{cat}" data-pay="{pay}" data-area="{AREA_SLUG.get(id(j)) or city_slug(city_of(j))}">
-<div class="ttl badge-slot"><h3>{esc(jtitle(j))}</h3>{feat_html(j)}{corner_html(j)}</div>
+<div class="ttl badge-slot"><h3>{esc(jtitle(j))}</h3>{corner_html(j)}</div>
 <div class="meta"><span>📍 {esc(city_base(j))}</span><span>👥 {esc(j.get('الفئة'))}</span></div>
 {f'<div class="card-hours">الوردية: {esc(hours)}</div>' if hours else ''}
 {sal_html}
@@ -493,7 +476,7 @@ def job_card(j, prefix):
 <div class="done-badge">✅ مكتملة دلوقتي — التقديم عليها اتقفل</div>
 </div>"""
     return f"""<a class="job" data-cat="{cat}" data-pay="{pay}" data-area="{AREA_SLUG.get(id(j)) or city_slug(city_of(j))}" data-added="{iso_day(j.get('تاريخ الإضافة'))}" data-edited="{iso_day(j.get('آخر تعديل'))}" href="{url}">
-<div class="ttl badge-slot"><h3>{esc(jtitle(j))}</h3>{feat_html(j)}{corner_html(j)}</div>
+<div class="ttl badge-slot"><h3>{esc(jtitle(j))}</h3>{corner_html(j)}</div>
 <div class="meta"><span>📍 {esc(city_base(j))}</span><span>👥 {esc(j.get('الفئة'))}</span></div>
 {f'<div class="card-hours">الوردية: {esc(hours)}</div>' if hours else ''}
 {sal_html}
@@ -563,7 +546,7 @@ def security_card(j, prefix):
     sal_sub = str(j.get("تفاصيل المرتب") or "").strip()
     hours = str(j.get("الشفت") or "").strip()
     return f"""<a class="job" data-cat="m" data-pay="m" data-area="{AREA_SLUG.get(id(j)) or city_slug(city_of(j))}" href="{url}">
-<div class="ttl badge-slot"><h3>{esc(jtitle(j))}</h3>{feat_html(j)}{corner_html(j)}</div>
+<div class="ttl badge-slot"><h3>{esc(jtitle(j))}</h3>{corner_html(j)}</div>
 <div class="meta"><span>📍 {esc(SECURITY_AREA)}</span><span>👥 {esc(j.get('الفئة'))}</span>{badge_html}</div>
 {f'<div class="card-hours">الوردية: {esc(hours)}</div>' if hours else ''}
 <div class="sal"><b>{esc(sal)}</b><small>{esc(sal_sub)}</small></div>
@@ -611,7 +594,7 @@ def build_variant(jobs_open, variant, jobs_done=None):
     if root != OUT: shutil.copy(os.path.join(OUT,"menu.css"),os.path.join(root,"menu.css"))
     shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","site","sharing.js"),os.path.join(root,"sharing.js"))
     shutil.copytree(os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","site","fonts"),os.path.join(root,"fonts"),dirs_exist_ok=True)
-    for asset in ["pwa.js","badges.js","featured-admin.js","sw.js","icon-192.png","icon-512.png"]:
+    for asset in ["pwa.js","badges.js","sw.js","icon-192.png","icon-512.png"]:
         origin=(os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","cc-"+asset) if variant=="cc" and asset.startswith("icon-") else os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","site",asset)) if asset!="sw.js" else os.path.join(OUT,"sw.js")
         dest=os.path.join(root,asset)
         if os.path.abspath(origin)!=os.path.abspath(dest):shutil.copy(origin,dest)
@@ -661,9 +644,7 @@ def build_variant(jobs_open, variant, jobs_done=None):
         slug = city_slug(c)
         rdir = os.path.join(root, "regions", slug)
         os.makedirs(rdir, exist_ok=True)
-        # الترتيب: المصانع المميزة فوق الأول، وبعدها باقي الوظايف بالمرتب من الأعلى للأقل
-        _sorted = sorted(groups_all.get(c, []), key=lambda _j: (0, feat_rank(_j), -(best_salary_num(_j) or 0)) if is_featured(_j) else (1, 0, -(best_salary_num(_j) or 0)))
-        cards = "".join((security_card(j, "../../") if c == SECURITY_AREA and not is_done(j) else job_card(j, "../../")) for j in _sorted)
+        cards = "".join((security_card(j, "../../") if c == SECURITY_AREA and not is_done(j) else job_card(j, "../../")) for j in sort_jobs(groups_all.get(c, [])))
         body = header("../../", variant)
         body += f"""<div class="wrap"><a class="bc2" href="../../index.html">→ رجوع للرئيسية</a></div>
 <div class="wrap"><div class="sec"><h1>{area_icon(c)} وظائف {esc(c) if c==SECURITY_AREA else "مصانع في "+esc(c)}</h1><span class="ln"></span><small>{len(js)} وظيفة</small></div></div>
