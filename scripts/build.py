@@ -801,9 +801,9 @@ def build_job_page(j, root, variant, noindex):
     # والموقع الأصلي: الزرار العلوي «قدّم على الوظيفة دي» اتشال خلاص (طلب أحمد 2026-12-14 9:07 م)
     # — الزرار الثابت اللي تحت «قدّم دلوقتي» هو الوحيد اللي بيفضل في الصفحة.
     done = is_done(j)
-    if variant == "cc":
+    if variant == "cc" and not done:
         body += '<div class="wrap"><p class="cc-apply-note">لو عايز تقدّم على الوظيفة دي، ممكن تقدّم من خلال الكول سنتر اللي بعتلك اللينك</p></div>'
-    if multi:
+    if multi and not done:
         opts = ""
         for i, s in enumerate(shifts):
             pay_bits = " | ".join(x for x in [(("30 يوم: " + s["p30"]) if s["p30"] else ""), (("26 يوم: " + s["p26"]) if s["p26"] else "")] if x)
@@ -860,7 +860,9 @@ def build_job_page(j, root, variant, noindex):
             body += '<div class="wrap"><a class="btn btn-wa" href="#apply" data-reveal="#apply"><span class="waic">💬</span> قدّم دلوقتي</a>' + form_panel + copy_btn + '</div>'
 
     if done:
-        tool='<div class="wrap"><div class="done-banner">✅ الوظيفة دي مكتملة دلوقتي والتقديم عليها اتقفل.<br><a href="'+prefix+'index.html">شوف باقي الوظايف المفتوحة من هنا</a></div></div>'
+        region_url = prefix + 'regions/' + (AREA_SLUG.get(id(j)) or city_slug(city_of(j))) + '/'
+        tool = ('<div class="wrap"><div class="done-banner">🔒 الوظيفة دي مقفولة — التقديم عليها اتقفل.<br>'
+                '<a href="' + region_url + '">شوف وظايف تانية مفتوحة في ' + esc(city_base(j)) + '</a></div></div>')
     else:
         tool='<div class="wrap">'+sharing_tools([j],variant,jtitle(j))+'</div>'
     body=body.replace('</header>','</header>'+tool,1)
