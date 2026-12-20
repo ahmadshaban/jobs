@@ -148,6 +148,8 @@ def split_contact(raw):
         d = PHONE
     if d.startswith("20") and len(d) == 12:
         d = "0" + d[2:]
+    if len(d) == 10 and d.startswith("1"):
+        d = "0" + d
     return name, d
 
 def parse_contacts(j):
