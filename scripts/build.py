@@ -324,6 +324,7 @@ def layout(title, desc, body, prefix, variant, canonical, json_ld=None, noindex=
 {font_link}
 <link rel="stylesheet" href="{prefix}style.css?v=20261213g">
 <link rel="stylesheet" href="{prefix}menu.css?v=20261219a">
+<style>.job .benefits,.job .tags{display:inline-flex!important;flex-wrap:wrap!important;gap:4px!important;margin:0!important;vertical-align:middle}.job .tags{margin-inline-start:4px!important}</style>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏭</text></svg>">
 {ld}
 </head>
