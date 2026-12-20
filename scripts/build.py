@@ -504,7 +504,7 @@ def footer():
 def segpay_filter():
     return """<div class="wrap"><div class="segpay-h">💳 اختار نظام القبض عشان تشوف الوظائف</div><div class="seg segpay" id="segpay">
 <button type="button" data-pay="m">🗓️ قبض شهري<span class="tap-hint">دوس هنا ⬇</span></button>
-<button type="button" data-pay="d">💵 قبض يومي<small class="paysub">(بدون سكن)</small><span class="tap-hint">دوس هنا ⬇</span></button>
+<button type="button" data-pay="d">💵 متاح قبض يومي<span class="tap-hint">دوس هنا ⬇</span></button>
 </div><div class="segpay-list-h" id="segpayListH" hidden></div></div>"""
 
 def seg_filter():
@@ -960,7 +960,7 @@ if(segpay){
    if(seg)seg.parentElement.style.display="";
    var hint2=document.querySelector(".scrollhint");if(hint2)hint2.style.display="";
    var lh=document.getElementById("segpayListH");
-   if(lh){lh.textContent=b.getAttribute("data-pay")==="d"?"🏭 وظائف القبض اليومي (بدون سكن)":"🏭 وظائف القبض الشهري";lh.hidden=false}
+   if(lh){lh.textContent=b.getAttribute("data-pay")==="d"?"🏭 متاح قبض يومي":"🏭 وظائف القبض الشهري";lh.hidden=false}
    if(jobsBox&&!window._noSegScroll){
     var topBar=document.querySelector(".top");
     var off=(topBar?topBar.offsetHeight:0)+10;
