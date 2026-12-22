@@ -1254,6 +1254,9 @@ def write_seo_files(city_order, jobs_open):
     sm.append("</urlset>")
     with open(os.path.join(OUT, "sitemap.xml"), "w", encoding="utf-8") as f:
         f.write("\n".join(sm))
+    # نسخة تانية بنفس المحتوى على مسار جديد (لأن إدخال sitemap.xml في Search Console عالق على "Couldn't fetch")
+    with open(os.path.join(OUT, "sitemap-jobs.xml"), "w", encoding="utf-8") as f:
+        f.write("\n".join(sm))
     with open(os.path.join(OUT, "robots.txt"), "w", encoding="utf-8") as f:
         f.write("User-agent: *\nAllow: /\nDisallow: /cc/\nDisallow: /admin.html\nDisallow: /stats.html\nDisallow: /marketing.html\nDisallow: /callcenter.html\n\nSitemap: " + SITE_BASE + "sitemap.xml\n")
 
