@@ -402,9 +402,9 @@ def card_salary_html(j):
         if amounts:
             return '<div class="sal"><b>لحد '+f'{max(amounts):,.0f}'+' ج في الشهر</b></div>'
     p = pays(j)
-        # قبض يومي + شهري مكتوب: الكارت من بره يعرض الاتنين (شهري ويومية)
-        if is_daily(j) and p and "يوم" in str(j.get("المرتب") or ""):
-            return ('<div class="sal"><b>'+esc(fmt_sal(p[0][1]))+'</b><small>في الشهر</small>'
+    # قبض يومي + شهري مكتوب: الكارت من بره يعرض الاتنين (شهري ويومية)
+    if is_daily(j) and p and "يوم" in str(j.get("المرتب") or ""):
+        return ('<div class="sal"><b>'+esc(fmt_sal(p[0][1]))+'</b><small>في الشهر</small>'
             '<small>أو '+esc(fmt_sal(j.get("المرتب")))+' اليومية</small></div>')
     main = p[0][1] if p else (j.get("المرتب") or "")
     alt = p[1][1] if len(p) > 1 else ""
