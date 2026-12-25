@@ -124,8 +124,7 @@ def form_limits_text(j):
     return " • ".join(parts)
 
 def salary_line(j):
-    $0
-    # TESTMARKER
+    p = pays(j)
     if p: return " | ".join(f"{t}: {v}" for t, v in p)
     return j.get("المرتب") or ""
 
