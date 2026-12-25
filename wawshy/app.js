@@ -424,10 +424,12 @@
     l.innerHTML = '';
     if (!list.length) {
       var empty = el('div', 'order-card',
-        'عدد الأوردرات ظاهر فوق، لكن قائمة الأوردرات لسه ما اتقرتش من صفحة طلبات زاد. جرّب تحديث.');
+        'عدد الأوردرات ظاهر فوق، لكن قائمة الأوردرات لسه ما اتقرتش من صفحة طلبات زاد. جرّب تحديث.' +
+        ((d && (d.ordersDebug || d.ordersError)) ? ' [' + (d.ordersDebug || d.ordersError) + ']' : ''));
       l.appendChild(empty);
       return;
     }
+    if (d && d.ordersDebug) l.appendChild(el('div', 'order-meta', d.ordersDebug));
     list.forEach(function (o) {
       var card = el('div', 'order-card');
       var head = el('div', 'order-head');

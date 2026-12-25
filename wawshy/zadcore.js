@@ -786,7 +786,7 @@
     if (!el) return '';
     var parts = [];
     (function walk(n) {
-      if (n.nodeType === 3) { var v = n.nodeValue.replace(/\s+/g, ' ').trim(); if (v) parts.push(v); return; }
+      if (n.nodeType === 3) { var v = n.nodeValue.replace(/[٠-٩]/g,function(c){return '٠١٢٣٤٥٦٧٨٩'.indexOf(c);}).replace(/\s+/g, ' ').trim(); if (v) parts.push(v); return; }
       for (var i = 0; i < n.childNodes.length; i++) walk(n.childNodes[i]);
     })(el);
     return parts.join(' ');
@@ -859,8 +859,8 @@
     };
   }
   function isOrderCardText(t) {
-    return t.length >= 8 && t.length <= 600 && /#\s*\d+/.test(t) &&
-           /(?:صنف|أصناف|اصناف|items?)/i.test(t);
+    return t.length >= 8 && t.length <= 900 && /#\s*\d+/.test(t) &&
+           /(?:صنف|أصناف|اصناف|items?|£|جنيه|مدفوع|تناول|توصيل|dine|delivery)/i.test(t);
   }
   function parseOrdersDoc(doc) {
     var headM = spacedText(doc.body || doc).match(/الطلبات\s*\((\d+)\)|Orders\s*\((\d+)\)/i);
@@ -1002,7 +1002,8 @@
       }
     }
   }
-  function readOrdersViaIframe(withItems) {
+  function readOrdersViaIframe(withItems, budgetMs) {
+    var deadline = Date.now() + (budgetMs || (withItems ? 18000 : 12000));
     return new Promise(function (resolve) {
       var frame = document.createElement('iframe');
       frame.style.cssText = 'position:fixed;width:2px;height:2px;opacity:0;pointer-events:none;left:-10px;top:-10px';
@@ -1014,7 +1015,7 @@
         try { frame.remove(); } catch (e) { }
         resolve(v);
       }
-      setTimeout(function () { cleanup(null); }, withItems ? 90000 : 15000);
+      setTimeout(function () { cleanup(null); }, Math.max(1000, deadline - Date.now()));
       frame.onload = function () {
         var win, doc;
         try { win = frame.contentWindow; doc = frame.contentDocument; }
@@ -1023,13 +1024,13 @@
           if (isLoginDoc(doc)) return 'login';
           var p = parseOrdersDoc(doc);
           return p.orders.length ? p : null;
-        }, 10000).then(function (parsed) {
+        }, Math.min(10000, Math.max(1000, deadline - Date.now()))).then(function (parsed) {
           if (!parsed || parsed === 'login') return cleanup(null);
           if (!withItems) return cleanup(parsed);
           var list = parsed.orders.slice(0, 40);
           var idx = 0;
           (function next() {
-            if (idx >= list.length) return cleanup(parsed);
+            if (idx >= list.length || Date.now() > deadline - 800) return cleanup(parsed);
             var o = list[idx++];
             var card = findCardEl(doc, o.number);
             if (!card) { o.note = 'كارت الأوردر مش ظاهر في صفحة الطلبات'; return next(); }
@@ -1043,11 +1044,11 @@
               if (!tbl) return null;
               var items = parseOrderDetailDoc(doc);
               return items.length ? items : null;
-            }, 5000).then(function (items) {
+            }, Math.min(2800, Math.max(600, deadline - Date.now()))).then(function (items) {
               if (items && items.length) o.items = items;
               else o.note = 'أصناف الأوردر ما ظهرتش في درج زاد';
               closeDrawer(win, doc);
-              setTimeout(next, 450);
+              setTimeout(next, 250);
             });
           })();
         });
@@ -1057,46 +1058,74 @@
   }
   window.WWS_READ_ORDERS = function (withItems) {
     progress('orders');
-    return readOrdersViaIframe(withItems).then(function (parsed) {
-      if (parsed && parsed.orders.length) {
-        return { ok: true, count: parsed.count, orders: parsed.orders, via: 'iframe' };
+    var t0 = Date.now(), dbg = [];
+    function done(count, orders, via) {
+      var withIt = orders.filter(function (o) { return o.items && o.items.length; }).length;
+      dbg.push(via + ' cards=' + orders.length + ' items=' + withIt +
+               ' ms=' + (Date.now() - t0) + ' core=' + (window.__WWS_CORE_VERSION || '?'));
+      return { ok: true, count: count, orders: orders, via: via, debug: dbg.join(' | ') };
+    }
+    /* 1) FAST PATH: fetch /orders HTML and parse cards. The list must reach
+       the UI even if item drawers are slow/blocked in the WebView. */
+    return fetchDoc('/orders').then(function (doc) {
+      if (isLoginDoc(doc)) return { ok: false, login: true, count: 0, orders: [], debug: 'fetch=login' };
+      var p = parseOrdersDoc(doc);
+      dbg.push('fetch count=' + p.count + ' cards=' + p.orders.length);
+      if (p.orders.length) {
+        if (!withItems) return done(p.count, p.orders, 'fetch');
+        /* 2) items via iframe, hard time-box; merge whatever arrived */
+        return readOrdersViaIframe(true, 16000).then(function (ip) {
+          if (ip && ip.orders.length) {
+            var byNum = {};
+            ip.orders.forEach(function (o) { byNum[o.number] = o; });
+            p.orders.forEach(function (o) {
+              var m = byNum[o.number];
+              if (m && m.items.length) { o.items = m.items; o.note = ''; }
+              else if (!o.items.length) o.note = (m && m.note) || 'أصناف الأوردر ما اتقرتش من درج زاد';
+            });
+            return done(p.count, p.orders, 'fetch+iframe');
+          }
+          dbg.push('iframe=empty');
+          p.orders.forEach(function (o) {
+            if (!o.items.length) o.note = 'الأصناف ما اتقرتش، لكن الأوردر نفسه ظاهر فوق';
+          });
+          return done(p.count, p.orders, 'fetch');
+        });
       }
-      return fetchDoc('/orders').then(function (doc) {
-        if (isLoginDoc(doc)) return { ok: false, login: true, count: 0, orders: [] };
-        var p = parseOrdersDoc(doc);
-        p.orders.forEach(function (o) {
-          if (!o.items.length && !o.href) o.note = 'الأصناف بتظهر من درج الأوردر في زاد، ولسه ما اتقرتش';
-        });
-        if (!withItems || !p.orders.length) {
-          return { ok: true, count: p.count, orders: p.orders, via: 'fetch' };
-        }
-        var list = p.orders.filter(function (o) { return o.href; }).slice(0, 40);
-        var idx = 0;
-        function worker() {
-          if (idx >= list.length) return Promise.resolve();
-          var o = list[idx++];
-          return window.WWS_ORDER_DETAIL(o.href).then(function (d) {
-            if (d && d.ok && d.items.length) { o.items = d.items; o.note = ''; }
-          }).then(worker, worker);
-        }
-        return Promise.all([worker(), worker(), worker(), worker()]).then(function () {
-          return { ok: true, count: p.count, orders: p.orders, via: 'fetch' };
-        });
+      /* 3) fetch HTML had no cards (Livewire-rendered): iframe for the list */
+      return readOrdersViaIframe(withItems, withItems ? 20000 : 12000).then(function (ip) {
+        if (ip && ip.orders.length) return done(ip.count, ip.orders, 'iframe');
+        dbg.push('iframe=empty');
+        return { ok: true, count: p.count, orders: [], via: 'none', debug: dbg.join(' | ') };
       });
     }).catch(function (e) {
-      return { ok: false, error: String(e && e.message ? e.message : e), count: 0, orders: [] };
+      dbg.push('fetchErr=' + (e && e.message ? e.message : e));
+      return readOrdersViaIframe(withItems, 16000).then(function (ip) {
+        if (ip && ip.orders.length) return done(ip.count, ip.orders, 'iframe');
+        return { ok: false, error: String(e && e.message ? e.message : e),
+                 count: 0, orders: [], debug: dbg.join(' | ') };
+      });
     });
   };
   function attachOrders(rep) {
     if (!rep || !rep.ok) return Promise.resolve(rep);
-    return window.WWS_READ_ORDERS(true).then(function (o) {
+    /* never let orders block the report past ~24s */
+    var raced = Promise.race([
+      window.WWS_READ_ORDERS(true),
+      new Promise(function (res) {
+        setTimeout(function () { res({ ok: false, error: 'orders-timeout', orders: [], debug: 'timeout24s' }); }, 24000);
+      })
+    ]);
+    return raced.then(function (o) {
       if (o && o.ok) {
         rep.orderList = o.orders;
         rep.ordersPageCount = o.count;
         rep.ordersVia = o.via || '';
+        rep.ordersDebug = o.debug || '';
       } else if (o) {
         rep.orderList = [];
         rep.ordersError = o.error || (o.login ? 'login' : 'unknown');
+        rep.ordersDebug = o.debug || rep.ordersError;
       }
       return rep;
     }, function () { return rep; });
@@ -1230,6 +1259,6 @@
     return { login: isLoginDoc(document), table: !!findItemsTable(document),
              today: businessToday, url: location.href };
   };
-  window.__WWS_CORE_VERSION = '2.3.0';
+  window.__WWS_CORE_VERSION = '2.4.0';
   window.__WWS_CORE_LOADED = 1;
 })();
