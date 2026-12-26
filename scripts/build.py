@@ -90,9 +90,12 @@ def public_notes(value):
 def office_logo(j):
     if not is_makka_office(j):
         return ""
-    return ('<svg class="office-logo" aria-hidden="true" viewBox="0 0 24 24" '
-            'xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" '
-            'd="M12 2 22 8v8l-10 6L2 16V8l10-6Zm0 3.1L5 9.3v5.4l7 4.2 7-4.2V9.3l-7-4.2Zm0 3.1 4.5 2.7v3.2L12 16.8l-4.5-2.7v-3.2L12 8.2Z"/></svg>')
+    return ('<svg class="office-logo" aria-hidden="true" width="18" height="18" '
+            'viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">'
+            '<path d="M4 20V7.5L12 3l8 4.5V20H4Z" fill="none" stroke="currentColor" '
+            'stroke-width="2" stroke-linejoin="round"/>'
+            '<path d="M8 9v11m4-10v2m4-2v2m-4 3v2m4-2v2" fill="none" '
+            'stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>')
 
 def city_base(j):
     c = city_name(j)
@@ -167,6 +170,30 @@ def fmt_sal(s):
     if m and "ج" not in s:
         s = s[:m.end()] + " ج " + s[m.end():]
     return re.sub(r"\s+", " ", s).strip()
+
+_SALARY_BREAKDOWN_RE = re.compile(
+    r"\(\s*([0-9٠-٩][0-9٠-٩.,]*)\s*\+\s*([0-9٠-٩][0-9٠-٩.,]*)\s*\)"
+)
+
+def fmt_hero_sal(value):
+    """Format the stated total from a parenthesized salary breakdown for the detail hero."""
+    s = str(value or "")
+    breakdown = _SALARY_BREAKDOWN_RE.search(s)
+    if not breakdown:
+        return fmt_sal(s)
+
+    def amount(raw):
+        digits = "".join(str(_AR_DIGITS.index(c)) if c in _AR_DIGITS else c for c in raw)
+        return int(digits.replace(",", "").replace(".", ""))
+
+    total = amount(breakdown.group(1)) + amount(breakdown.group(2))
+    normalized = "".join(str(_AR_DIGITS.index(c)) if c in _AR_DIGITS else c for c in s)
+    stated_total = re.match(r"\s*[0-9][0-9.,]*", normalized)
+    if stated_total:
+        normalized = normalized[:stated_total.start()] + str(total) + normalized[stated_total.end():]
+    else:
+        normalized = str(total) + " " + normalized
+    return fmt_sal(normalized)
 
 def best_salary_num(j):
     n = pay_score(j)
@@ -336,7 +363,7 @@ def layout(title, desc, body, prefix, variant, canonical, json_ld=None, noindex=
 <meta name="theme-color" content="#e9eef7">
 <link rel="manifest" href="{prefix}manifest.json">
 {font_link}
-<link rel="stylesheet" href="{prefix}style.css?v=20261213g">
+<link rel="stylesheet" href="{prefix}style.css?v=20261226a">
 <link rel="stylesheet" href="{prefix}menu.css?v=20261219a">
 <style>.job .benefits,.job .tags{{display:inline-flex!important;flex-wrap:wrap!important;gap:4px!important;margin:0!important;vertical-align:middle}}.job .tags{{margin-inline-start:4px!important}}</style>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏭</text></svg>">
@@ -487,7 +514,7 @@ def job_card(j, prefix):
     pay = "d" if is_daily(j) else "m"
     if is_done(j):
         return f"""<div class="job done" data-cat="{cat}" data-pay="{pay}" data-area="{AREA_SLUG.get(id(j)) or city_slug(city_of(j))}">
-<div class="ttl badge-slot"><h3>{esc(jtitle(j))}</h3>{office_logo(j)}{corner_html(j)}</div>
+<div class="ttl badge-slot"><div class="job-title">{office_logo(j)}<h3>{esc(jtitle(j))}</h3></div>{corner_html(j)}</div>
 <div class="meta"><span>📍 {esc(city_base(j))}</span><span>👥 {esc(j.get('الفئة'))}</span></div>
 {f'<div class="card-hours">الوردية: {esc(hours)}</div>' if hours else ''}
 {sal_html}
@@ -495,7 +522,7 @@ def job_card(j, prefix):
 <div class="done-badge">✅ مكتملة دلوقتي — التقديم عليها اتقفل</div>
 </div>"""
     return f"""<a class="job" data-cat="{cat}" data-pay="{pay}" data-area="{AREA_SLUG.get(id(j)) or city_slug(city_of(j))}" data-added="{iso_day(j.get('تاريخ الإضافة'))}" data-edited="{iso_day(j.get('آخر تعديل'))}" href="{url}">
-<div class="ttl badge-slot"><h3>{esc(jtitle(j))}</h3>{office_logo(j)}{corner_html(j)}</div>
+<div class="ttl badge-slot"><div class="job-title">{office_logo(j)}<h3>{esc(jtitle(j))}</h3></div>{corner_html(j)}</div>
 <div class="meta"><span>📍 {esc(city_base(j))}</span><span>👥 {esc(j.get('الفئة'))}</span></div>
 {f'<div class="card-hours">الوردية: {esc(hours)}</div>' if hours else ''}
 {sal_html}
@@ -565,7 +592,7 @@ def security_card(j, prefix):
     sal_sub = str(j.get("تفاصيل المرتب") or "").strip()
     hours = str(j.get("الشفت") or "").strip()
     return f"""<a class="job" data-cat="m" data-pay="m" data-area="{AREA_SLUG.get(id(j)) or city_slug(city_of(j))}" href="{url}">
-<div class="ttl badge-slot"><h3>{esc(jtitle(j))}</h3>{office_logo(j)}{corner_html(j)}</div>
+<div class="ttl badge-slot"><div class="job-title">{office_logo(j)}<h3>{esc(jtitle(j))}</h3></div>{corner_html(j)}</div>
 <div class="meta"><span>📍 {esc(SECURITY_AREA)}</span><span>👥 {esc(j.get('الفئة'))}</span>{badge_html}</div>
 {f'<div class="card-hours">الوردية: {esc(hours)}</div>' if hours else ''}
 <div class="sal"><b>{esc(sal)}</b><small>{esc(sal_sub)}</small></div>
@@ -802,7 +829,9 @@ def build_job_page(j, root, variant, noindex):
     shifts = parse_shifts(j.get("الورديات") or "")
     multi = bool(shifts)
     p = pays(j)
-    main_sal = fmt_sal(p[0][1] if p else (j.get("المرتب") or ""))
+    main_sal_source = p[0][1] if p else (j.get("المرتب") or "")
+    has_monthly_breakdown = bool(_SALARY_BREAKDOWN_RE.search(str(main_sal_source)))
+    main_sal = fmt_hero_sal(main_sal_source)
     alt_sal = fmt_sal(p[1][1] if len(p) > 1 else "")
 
     chips = f'<span class="chip">📍 {esc(j.get("المنطقة"))}</span><span class="chip">👥 {esc(j.get("الفئة"))}</span>'
@@ -810,12 +839,12 @@ def build_job_page(j, root, variant, noindex):
         chips += f'<span class="chip">⏰ {esc(hours_only(j.get("الشفت")))}</span>'
     body = f"""<header class="hero-card" data-added="{iso_day(j.get('تاريخ الإضافة'))}" data-edited="{iso_day(j.get('آخر تعديل'))}"><div class="wrap">
 <a class="bc" href="{prefix}index.html">→ رجوع للرئيسية</a>
-<div class="hero-top badge-slot"><h1>{esc(jtitle(j))}</h1>{office_logo(j)}{corner_html(j)}</div>
+<div class="hero-top badge-slot"><div class="hero-title">{office_logo(j)}<h1>{esc(jtitle(j))}</h1></div>{corner_html(j)}</div>
 <div class="chips">{chips}</div>
 {tags_html(j)}
 </div></header>"""
     if main_sal:
-        body += f"""<div class="sal-hero"><small>{"اليومية" if is_daily(j) else "المرتب"}</small>
+        body += f"""<div class="sal-hero"><small>{"اليومية" if is_daily(j) and not has_monthly_breakdown else "المرتب"}</small>
 <div class="big">{esc(main_sal)}</div>
 {f'<div class="alt">أو {esc(alt_sal)} — نظام 26 يوم + 4 أيام إجازة</div>' if alt_sal else ''}
 </div>"""
