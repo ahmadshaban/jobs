@@ -71,7 +71,10 @@ a{color:inherit;text-decoration:none}
 .job{background:var(--card);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:13px;position:relative;display:block;border:2px solid transparent;transition:.15s}
 .job:active{transform:scale(.98);border-color:var(--brand)}
 .job .ttl{display:flex;gap:8px;align-items:flex-start}
-.office-logo{width:18px;height:18px;flex:0 0 18px;color:var(--brand);margin-top:2px}
+.office-logo{display:block;width:18px;height:18px;flex:0 0 18px;color:var(--brand,#245a9f);margin:0}
+.hero-card .office-logo{color:#fff}
+.job .ttl .job-title,.hero-card .hero-title{display:flex;align-items:center;gap:6px;min-width:0;flex:1}
+.job .ttl .job-title h3,.hero-card .hero-title h1{flex:1;min-width:0}
 .job h3{font-size:14.5px;font-weight:900;flex:1;line-height:1.5}
 .job .meta{display:flex;flex-wrap:wrap;gap:4px 10px;color:var(--ink2);font-size:12px;font-weight:700;margin-top:4px}
 .job .sal{margin-top:8px;background:var(--brand-soft);border-radius:12px;padding:8px 12px;display:flex;align-items:baseline;gap:8px}
@@ -438,7 +441,6 @@ body .job .tag.edited,body .tag.edited{background:#fdf1dc!important;color:#8a5a0
 .job .ttl.badge-slot>.tag.new{background:#E0ECFF!important;color:#1D4ED8!important;border:1px solid #C3D8FA!important}
 .job .ttl.badge-slot>.tag.edited{background:#FDF1DC!important;color:#8A5A00!important;border:1px solid #EBD9B4!important}
 .hero-card .hero-top{display:flex;gap:8px;align-items:flex-start}
-.hero-card .hero-top h1{flex:1;min-width:0}
 .hero-card .hero-top .tag{flex:0 0 auto;margin-top:6px;font-size:11px!important;font-weight:900;padding:3px 10px!important;border-radius:999px!important;white-space:nowrap;box-shadow:none!important;background:#E0ECFF!important;border:1px solid #C3D8FA!important;color:#1D4ED8!important}
 .hero-card .hero-top .tag.edited{background:#FDF1DC!important;border:1px solid #EBD9B4!important;color:#8A5A00!important}
 /* ==== الكروت: أبيض نضيف + عمق متطبّق: الصفحة ← الكارت ← الخانات ← الأيقونات ==== */
