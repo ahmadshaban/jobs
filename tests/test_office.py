@@ -27,9 +27,11 @@ class OfficeTests(unittest.TestCase):
 
         rendered = job_card(job, "../../")
 
-        self.assertIn('<div class="job-title"><svg class="office-logo" aria-hidden="true" width="18" height="18"', rendered)
-        self.assertIn('<div class="job-title"><svg', rendered)
-        self.assertIn('stroke="currentColor"', rendered)
+        self.assertIn('<div class="job-title"><h3>مصنع البلاستيك</h3>', rendered)
+        self.assertNotIn('<div class="job-title"><svg', rendered)
+        self.assertIn('<div class="card-mark"><span class="office-mark" aria-hidden="true">M</span></div>', rendered)
+        # العلامة آخر حاجة جوه الكارت، بعد زرار التقديم
+        self.assertLess(rendered.index('apply-hint'), rendered.index('card-mark'))
         self.assertNotIn("makka", rendered.lower())
 
     def test_detail_page_logo_and_public_notes_are_sanitized(self):
@@ -48,9 +50,10 @@ class OfficeTests(unittest.TestCase):
             build_job_page(job, root, "main", False)
             page = next(Path(root).glob("jobs/*/index.html")).read_text(encoding="utf-8")
 
-        self.assertIn('class="office-logo"', page)
-        self.assertIn('class="hero-title"><svg', page)
-        self.assertIn('style.css?v=20261226a', page)
+        self.assertIn('class="office-mark"', page)
+        self.assertIn('hero-mark', page)
+        self.assertNotIn('class="hero-title"><svg', page)
+        self.assertIn('style.css?v=20261227a', page)
         self.assertNotIn("makka", page.lower())
 
     def test_detail_hero_uses_monthly_breakdown_total(self):
