@@ -56,6 +56,25 @@ class OfficeTests(unittest.TestCase):
         self.assertIn('style.css?v=20261227a', page)
         self.assertNotIn("makka", page.lower())
 
+    def test_card_uses_monthly_breakdown_total_and_month_label(self):
+        """كارت الوظيفة لازم يستخدم نفس قاعدة الهيرو: مجموع البريك داون، ولابل «في الشهر» لو فيه مرتب شهري."""
+        job = {
+            "المصنع": "مصنع بطاطس",
+            "المنطقة": "6 أكتوبر",
+            "الفئة": "شباب",
+            "المرتب": "12000 ج (10000 + 2000)",
+            "مرتب 30 يوم": "1200 ج (10000 + 2000)",
+            "قبض يومي": "نعم",
+        }
+        rendered = job_card(job, "../../")
+        self.assertIn('<b>12,000 ج (10,000 + 2,000)</b>', rendered)
+        self.assertIn('<small>في الشهر</small>', rendered)
+        self.assertNotIn('<small>اليومية</small>', rendered)
+
+        daily = {"المصنع": "مصنع المكرونة", "المنطقة": "العاشر من رمضان", "الفئة": "شباب",
+                 "المرتب": "550 ج يوميًا", "قبض يومي": "نعم"}
+        self.assertIn('<small>اليومية</small>', job_card(daily, "../../"))
+
     def test_detail_hero_uses_monthly_breakdown_total(self):
         salary = "12000 ج (10000 + 2000)"
         self.assertEqual(fmt_hero_sal(salary), "12,000 ج (10,000 + 2,000)")

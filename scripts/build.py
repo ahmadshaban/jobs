@@ -435,6 +435,12 @@ def card_hours_label(j):
             labels.append(label)
     return " أو ".join(labels)
 
+def has_monthly_amount(j):
+    """الوظيفة اللي ليها مرتب شهري مكتوب (30/26 يوم أو «في الشهر») — اللابل يبقى «في الشهر» مش «اليومية»."""
+    if j.get("مرتب 30 يوم") or j.get("مرتب 26 يوم"):
+        return True
+    return bool(re.search(r"في الشهر|شهري", str(j.get("المرتب") or "")))
+
 def card_salary_html(j):
     """Shift-only records are valid salary sources, including just one shift."""
     shifts = parse_shifts(j.get("الورديات") or "")
@@ -454,7 +460,7 @@ def card_salary_html(j):
             '<small>أو '+esc(alt)+' اليومية</small></div>')
     main = p[0][1] if p else (j.get("المرتب") or "")
     alt = p[1][1] if len(p) > 1 else ""
-    label = "اليومية" if is_daily(j) else "في الشهر"
+    label = "في الشهر" if (not is_daily(j) or has_monthly_amount(j)) else "اليومية"
     # Fill the missing exterior amount from the structured shift, not a made-up value.
     if not main and len(available) == 1:
         sh = available[0]
@@ -463,7 +469,7 @@ def card_salary_html(j):
         label = "30 يوم عمل" if sh["p30"] else "26 يوم عمل"
     if not main:
         return ""
-    result = '<div class="sal"><b>'+esc(fmt_sal(main))+'</b>'
+    result = '<div class="sal"><b>'+esc(fmt_hero_sal(main))+'</b>'
     result += '<small>'+esc(label)+'</small>'
     if alt:
         result += '<small>أو '+esc(fmt_sal(alt))+' (26 يوم + 4 إجازة)</small>'
