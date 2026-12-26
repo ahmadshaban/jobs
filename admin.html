@@ -424,6 +424,7 @@ const COL = {
   salary30: 'مرتب 30 يوم',
   salary26: 'مرتب 26 يوم',
   contacts: 'أرقام التواصل',
+  office:  'المكتب',
   visible: 'ظاهر؟',
   status:  'الحالة'
 };
@@ -645,7 +646,7 @@ async function run(action, extra){
 async function ensureRequiredCols(){
   try{
     let changed = false;
-    for (const name of [COL.salary30, COL.salary26, COL.shifts, COL.contacts, COL.order, COL.mod]){
+    for (const name of [COL.salary30, COL.salary26, COL.shifts, COL.contacts, COL.office, COL.order, COL.mod]){
       if (!headers.includes(name)){ const a = await api('addColumn', {name}); if (a.ok) changed = true; }
     }
     if (changed){ const r2 = await api('list'); if (r2.ok){ headers = r2.headers; rows = r2.rows; } }
@@ -1069,7 +1070,7 @@ function formHasUnsavedChanges(){
 // ترتيب حقول النموذج (النموذج بس، مش الكروت): تعريف ← شروط ← ورديات ← مزايا ← تفاصيل ← إدارة
 function formOrder(){
   const want = [
-    COL.factory, COL.area, COL.gender, 'العنوان', COL.contacts,
+    COL.factory, COL.area, COL.gender, 'العنوان', COL.contacts, COL.office,
     'السن', 'المؤهل',
     COL.shifts, COL.shift, COL.salary30, COL.salary26, COL.salary,
     'نظام القبض', 'السكن', 'السلف', 'المواصلات', 'وجبة', 'الأجازة', 'التأمينات',
