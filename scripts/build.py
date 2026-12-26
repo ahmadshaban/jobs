@@ -8,7 +8,8 @@ from data import (SHEET_ID, PHONE, SITE_BASE, SITE_NAME, SITE_NAME_CC,
                   fetch_csv, load_jobs, visible_jobs, sort_jobs, group_by_city,
                   city_name, city_slug, job_id, is_done, is_urgent, is_new, is_edited, is_daily,
                   parse_day,
-                  parse_shifts, parse_contacts, pays, pay_score, hours_only, num_of)
+                  parse_shifts, parse_contacts, pays, pay_score, hours_only, num_of,
+                  is_makka_office)
 
 OUT = os.environ.get("OUT_DIR", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site"))
 BUILD_STAMP = datetime.datetime.utcnow().strftime("%Y%m%d%H%M%S")
@@ -79,6 +80,19 @@ def configured(text):
     return text
 
 def esc(s): return html.escape(str(s or ""), quote=True)
+
+def public_notes(value):
+    return " · ".join(
+        part.strip() for part in re.split(r"[\n·]+", str(value or ""))
+        if part.strip() and not re.search(r"makka", part, re.IGNORECASE)
+    )
+
+def office_logo(j):
+    if not is_makka_office(j):
+        return ""
+    return ('<svg class="office-logo" aria-hidden="true" viewBox="0 0 24 24" '
+            'xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" '
+            'd="M12 2 22 8v8l-10 6L2 16V8l10-6Zm0 3.1L5 9.3v5.4l7 4.2 7-4.2V9.3l-7-4.2Zm0 3.1 4.5 2.7v3.2L12 16.8l-4.5-2.7v-3.2L12 8.2Z"/></svg>')
 
 def city_base(j):
     c = city_name(j)
@@ -473,7 +487,7 @@ def job_card(j, prefix):
     pay = "d" if is_daily(j) else "m"
     if is_done(j):
         return f"""<div class="job done" data-cat="{cat}" data-pay="{pay}" data-area="{AREA_SLUG.get(id(j)) or city_slug(city_of(j))}">
-<div class="ttl badge-slot"><h3>{esc(jtitle(j))}</h3>{corner_html(j)}</div>
+<div class="ttl badge-slot"><h3>{esc(jtitle(j))}</h3>{office_logo(j)}{corner_html(j)}</div>
 <div class="meta"><span>📍 {esc(city_base(j))}</span><span>👥 {esc(j.get('الفئة'))}</span></div>
 {f'<div class="card-hours">الوردية: {esc(hours)}</div>' if hours else ''}
 {sal_html}
@@ -481,7 +495,7 @@ def job_card(j, prefix):
 <div class="done-badge">✅ مكتملة دلوقتي — التقديم عليها اتقفل</div>
 </div>"""
     return f"""<a class="job" data-cat="{cat}" data-pay="{pay}" data-area="{AREA_SLUG.get(id(j)) or city_slug(city_of(j))}" data-added="{iso_day(j.get('تاريخ الإضافة'))}" data-edited="{iso_day(j.get('آخر تعديل'))}" href="{url}">
-<div class="ttl badge-slot"><h3>{esc(jtitle(j))}</h3>{corner_html(j)}</div>
+<div class="ttl badge-slot"><h3>{esc(jtitle(j))}</h3>{office_logo(j)}{corner_html(j)}</div>
 <div class="meta"><span>📍 {esc(city_base(j))}</span><span>👥 {esc(j.get('الفئة'))}</span></div>
 {f'<div class="card-hours">الوردية: {esc(hours)}</div>' if hours else ''}
 {sal_html}
@@ -528,7 +542,7 @@ def area_icon(c):
 def security_card(j, prefix):
     import html as _h
     url = f"{prefix}jobs/{j.get('__jid') or job_id(j)}/"
-    badges = [x.strip() for x in str(j.get("شارات") or j.get("ملاحظات") or "").split("·") if x.strip()]
+    badges = [x.strip() for x in str(j.get("شارات") or public_notes(j.get("ملاحظات"))).split("·") if x.strip()]
     badge_html = "".join(f'<span class="tag">{esc(x)}</span>' for x in badges)
     chips = []
     lines = []
@@ -551,7 +565,7 @@ def security_card(j, prefix):
     sal_sub = str(j.get("تفاصيل المرتب") or "").strip()
     hours = str(j.get("الشفت") or "").strip()
     return f"""<a class="job" data-cat="m" data-pay="m" data-area="{AREA_SLUG.get(id(j)) or city_slug(city_of(j))}" href="{url}">
-<div class="ttl badge-slot"><h3>{esc(jtitle(j))}</h3>{corner_html(j)}</div>
+<div class="ttl badge-slot"><h3>{esc(jtitle(j))}</h3>{office_logo(j)}{corner_html(j)}</div>
 <div class="meta"><span>📍 {esc(SECURITY_AREA)}</span><span>👥 {esc(j.get('الفئة'))}</span>{badge_html}</div>
 {f'<div class="card-hours">الوردية: {esc(hours)}</div>' if hours else ''}
 <div class="sal"><b>{esc(sal)}</b><small>{esc(sal_sub)}</small></div>
@@ -695,11 +709,12 @@ def detail_rows(j):
             rows += f'<div class="row"><span class="ic">{ic}</span><div><small>{esc(label)}</small><b>{esc(v)}</b></div></div>'
         if rows:
             out += f'<div class="panel"><h2>{gname}</h2><div class="rows">{rows}</div></div>'
-    fixed={"المصنع","المنطقة","العنوان","أرقام التواصل","الشفت","السن","طبيعة العمل","المؤهل","الأجازة","نظام القبض","السلف","التأمينات","وجبة","السكن","المواصلات","المرتب","مرتب 30 يوم","مرتب 26 يوم","تفاصيل المرتب","الورديات","تثبيت","الترتيب","آخر تعديل","ظاهر؟","الحالة","تاريخ الإضافة","ملاحظات","الأساسي","حافز الانتظام","قبض يومي","الفئة"}
+    fixed={"المصنع","المنطقة","العنوان","أرقام التواصل","الشفت","السن","طبيعة العمل","المؤهل","الأجازة","نظام القبض","السلف","التأمينات","وجبة","السكن","المواصلات","المرتب","مرتب 30 يوم","مرتب 26 يوم","تفاصيل المرتب","الورديات","تثبيت","الترتيب","آخر تعديل","ظاهر؟","الحالة","تاريخ الإضافة","ملاحظات","المكتب","الأساسي","حافز الانتظام","قبض يومي","الفئة"}
     extra="".join(f'<div class="row"><div><small>{esc(k)}</small><b>{esc(v)}</b></div></div>' for k,v in j.items() if k not in fixed and not k.startswith("__") and v)
     if extra:out+='<div class="panel"><h2>معلومات إضافية</h2><div class="rows">'+extra+'</div></div>'
-    if j.get("ملاحظات"):
-        out += f'<div class="panel"><h2>📝 ملاحظات مهمة</h2><div class="notebox">{esc(j["ملاحظات"])}</div></div>'
+    notes = public_notes(j.get("ملاحظات"))
+    if notes:
+        out += f'<div class="panel"><h2>📝 ملاحظات مهمة</h2><div class="notebox">{esc(notes)}</div></div>'
     return out
 
 def ad_text(j, jid):
@@ -712,9 +727,12 @@ def ad_text(j, jid):
     else:
         if j.get("الشفت"): L.append("⏰ الشفت: "+hours_only(j["الشفت"]))
         L.append("💰 المرتب: "+(salary_line(j) or "يراجع داخل التفاصيل"))
-    hidden={"المصنع","المنطقة","الشفت","المرتب","مرتب 30 يوم","مرتب 26 يوم","الورديات","أرقام التواصل","ظاهر؟","الحالة","الترتيب","آخر تعديل","تاريخ الإضافة","تثبيت"}
+    hidden={"المصنع","المنطقة","الشفت","المرتب","مرتب 30 يوم","مرتب 26 يوم","الورديات","أرقام التواصل","ظاهر؟","الحالة","الترتيب","آخر تعديل","تاريخ الإضافة","تثبيت","المكتب"}
     for k,v in j.items():
         if k in hidden or k.startswith("__") or not v:continue
+        if k == "ملاحظات":
+            v = public_notes(v)
+            if not v: continue
         L.append(k+": "+str(v))
     L.append("🔗 التفاصيل والتقديم: "+SITE_BASE+f"jobs/{jid}/")
     return "\n".join(L)
@@ -732,7 +750,7 @@ def build_apply_page(j, root, prefix_depth="../../"):
     wa_direct = wa_apply_link(j)
     age_attrs = (f' data-age-txt="{esc(j.get("السن"))}" data-shift="{esc(hours_only(j.get("الشفت") or ""))}"'
                  f' data-housing="{esc(j.get("السكن"))}" data-transport="{esc(j.get("المواصلات"))}" data-notice="{esc(transport_notice(j))}"'
-                 f' data-notes="{esc(j.get("ملاحظات"))}"')
+                 f' data-notes="{esc(public_notes(j.get("ملاحظات")))}"')
     ar3 = age_range(j)
     age_hint2 = f"السن المطلوب في الوظيفة دي: من {ar3[0]} لـ {ar3[1]} سنة" if ar3 else "اكتب سنك بالأرقام"
     limits_txt = form_limits_text(j)
@@ -792,7 +810,7 @@ def build_job_page(j, root, variant, noindex):
         chips += f'<span class="chip">⏰ {esc(hours_only(j.get("الشفت")))}</span>'
     body = f"""<header class="hero-card" data-added="{iso_day(j.get('تاريخ الإضافة'))}" data-edited="{iso_day(j.get('آخر تعديل'))}"><div class="wrap">
 <a class="bc" href="{prefix}index.html">→ رجوع للرئيسية</a>
-<div class="hero-top badge-slot"><h1>{esc(jtitle(j))}</h1>{corner_html(j)}</div>
+<div class="hero-top badge-slot"><h1>{esc(jtitle(j))}</h1>{office_logo(j)}{corner_html(j)}</div>
 <div class="chips">{chips}</div>
 {tags_html(j)}
 </div></header>"""
@@ -834,7 +852,7 @@ def build_job_page(j, root, variant, noindex):
         wa_direct = wa_apply_link(j)
         age_attrs = (f' data-age-txt="{esc(j.get("السن"))}" data-shift="{esc(hours_only(j.get("الشفت") or ""))}"'
                      f' data-housing="{esc(j.get("السكن"))}" data-transport="{esc(j.get("المواصلات"))}" data-notice="{esc(transport_notice(j))}"'
-                     f' data-notes="{esc(j.get("ملاحظات"))}"')
+                     f' data-notes="{esc(public_notes(j.get("ملاحظات")))}"')
         ar2 = age_range(j)
         age_hint = f"السن المطلوب في الوظيفة دي: من {ar2[0]} لـ {ar2[1]} سنة" if ar2 else "اكتب سنك بالأرقام"
         limits_txt = form_limits_text(j)

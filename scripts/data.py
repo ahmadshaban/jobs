@@ -113,6 +113,15 @@ def is_edited(j, today):
 def is_daily(j):
     return (j.get("قبض يومي") or "").strip() == "نعم"
 
+def office_of(j):
+    office = str(j.get("المكتب") or "").strip()
+    if office:
+        return office
+    return "Makka" if re.search(r"makka", str(j.get("ملاحظات") or ""), re.IGNORECASE) else ""
+
+def is_makka_office(j):
+    return office_of(j).casefold() == "makka"
+
 def parse_shifts(txt):
     out = []
     for line in str(txt or "").split("\n"):

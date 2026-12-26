@@ -71,6 +71,7 @@ a{color:inherit;text-decoration:none}
 .job{background:var(--card);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:13px;position:relative;display:block;border:2px solid transparent;transition:.15s}
 .job:active{transform:scale(.98);border-color:var(--brand)}
 .job .ttl{display:flex;gap:8px;align-items:flex-start}
+.office-logo{width:18px;height:18px;flex:0 0 18px;color:var(--brand);margin-top:2px}
 .job h3{font-size:14.5px;font-weight:900;flex:1;line-height:1.5}
 .job .meta{display:flex;flex-wrap:wrap;gap:4px 10px;color:var(--ink2);font-size:12px;font-weight:700;margin-top:4px}
 .job .sal{margin-top:8px;background:var(--brand-soft);border-radius:12px;padding:8px 12px;display:flex;align-items:baseline;gap:8px}
