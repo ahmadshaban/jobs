@@ -1208,7 +1208,7 @@
      On first read, try to fetch a newer zadcore.js from Ahmed's GitHub Pages
      (CORS-open). If it loads, it replaces WWS_READ* and this read delegates
      to it. Any failure/timeout silently keeps the bundled version. */
-  var REMOTE_BASE = 'https://ahmadshaban.github.io/jobs/wawshy/';
+  var REMOTE_BASE = 'https://raw.githubusercontent.com/ahmadshaban/jobs/main/wawshy/';
   var remoteTried = null;
   function tryRemoteCore() {
     if (window.__WWS_REMOTE_LOADED) return Promise.resolve(false);
