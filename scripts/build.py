@@ -365,7 +365,7 @@ def layout(title, desc, body, prefix, variant, canonical, json_ld=None, noindex=
 <meta name="theme-color" content="#e9eef7">
 <link rel="manifest" href="{prefix}manifest.json">
 {font_link}
-<link rel="stylesheet" href="{prefix}style.css?v=20261227a">
+<link rel="stylesheet" href="{prefix}style.css?v=20261228a">
 <link rel="stylesheet" href="{prefix}menu.css?v=20261219a">
 <style>.job .benefits,.job .tags{{display:inline-flex!important;flex-wrap:wrap!important;gap:4px!important;margin:0!important;vertical-align:middle}}.job .tags{{margin-inline-start:4px!important}}</style>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏭</text></svg>">
@@ -689,7 +689,8 @@ def build_variant(jobs_open, variant, jobs_done=None):
     body = header("", variant)
     body += intro_strip()
     body += steps_strip()
-    body += f"""<div class="wrap"><div class="sec"><h2>📍 اختار منطقتك</h2><span class="ln"></span><small>{n_open} وظيفة</small></div></div>
+    body += f"""<div class="wrap"><div class="sec"><h2>📍 اختار منطقتك</h2><span class="ln"></span></div>
+<p class="avail-line"><i class="dot-live" aria-hidden="true"></i><b>{n_open}</b> وظيفة متاحة حاليا</p></div>
 <div class="wrap"><div class="areas">{areas_html}</div></div>"""
     body += footer()
     body += bottom_bar("", variant)
@@ -707,7 +708,8 @@ def build_variant(jobs_open, variant, jobs_done=None):
         cards = "".join((security_card(j, "../../") if c == SECURITY_AREA and not is_done(j) else job_card(j, "../../")) for j in sort_jobs(groups_all.get(c, [])))
         body = header("../../", variant)
         body += f"""<div class="wrap"><a class="bc2" href="../../index.html">→ رجوع للرئيسية</a></div>
-<div class="wrap"><div class="sec"><h1>{area_icon(c)} وظائف {esc(c) if c==SECURITY_AREA else "مصانع في "+esc(c)}</h1><span class="ln"></span><small>{len(js)} وظيفة</small></div></div>
+<div class="wrap"><div class="sec"><h1>{area_icon(c)} وظائف {esc(c) if c==SECURITY_AREA else "مصانع في "+esc(c)}</h1><span class="ln"></span></div>
+<p class="avail-line"><i class="dot-live" aria-hidden="true"></i><b>{len(js)}</b> وظيفة متاحة حاليا</p></div>
 <div class="wrap">{sharing_tools(js,variant,c,"regions/"+slug+"/")}</div>
 {seg_filter()}
 {segpay_filter() if slug == "10th-ramadan" else ""}

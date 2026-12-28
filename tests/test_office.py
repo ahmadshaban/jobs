@@ -53,7 +53,7 @@ class OfficeTests(unittest.TestCase):
         self.assertIn('class="office-mark"', page)
         self.assertIn('hero-mark', page)
         self.assertNotIn('class="hero-title"><svg', page)
-        self.assertIn('style.css?v=20261227a', page)
+        self.assertRegex(page, r'style\.css\?v=\d{8}[a-z]')
         self.assertNotIn("makka", page.lower())
 
     def test_card_uses_monthly_breakdown_total_and_month_label(self):

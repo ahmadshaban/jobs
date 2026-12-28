@@ -579,3 +579,9 @@ body.pg-job .cc-apply-note{margin:0;padding:12px 14px;border-radius:12px;backgro
 
 /* Safety: drawer icons keep their size even if menu.css is missing or stale on a device. */
 html body .drawer svg.contact-logo{width:26px!important;height:26px!important;max-width:26px!important;max-height:26px!important;flex:0 0 26px!important;display:block}
+
+/* ==== v16: سطر عدد الوظايف المتاحة في كل صفحة — الرقم بيتحسب من الشيت وقت البناء ==== */
+body .avail-line{display:inline-flex;align-items:center;gap:8px;margin:0 0 12px;padding:7px 14px;border-radius:999px;background:#e5edf8;border:1px solid #c7d8ef;color:#17376a;font-size:13.5px;font-weight:900;line-height:1.5;box-shadow:0 1px 1px #10253a1f,0 4px 8px -3px #10253a29}
+body .avail-line b{color:#245a9f;font-size:15px;font-weight:900;font-family:Arial,sans-serif;letter-spacing:0}
+body .avail-line .dot-live{display:block;flex:0 0 8px;width:8px;height:8px;border-radius:50%;background:#1faf54;box-shadow:0 0 0 3px #1faf5426}
+@media(max-width:480px){body .avail-line{font-size:12.5px;padding:6px 12px;gap:7px;margin-bottom:10px}body .avail-line b{font-size:14px}}
