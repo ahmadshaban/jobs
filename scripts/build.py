@@ -690,7 +690,7 @@ def build_variant(jobs_open, variant, jobs_done=None):
     body += intro_strip()
     body += steps_strip()
     body += f"""<div class="wrap"><div class="sec"><h2>📍 اختار منطقتك</h2><span class="ln"></span></div>
-<p class="avail-line"><i class="dot-live" aria-hidden="true"></i><b>{n_open}</b> وظيفة متاحة حاليا</p></div>
+<p class="avail-line"><i class="dot-live" aria-hidden="true"></i><b>{n_open}</b> وظيفة متاحة حاليا<span class="dot-sep">•</span><b class="n-done">{len(jobs_done)}</b> مكتملة</p></div>
 <div class="wrap"><div class="areas">{areas_html}</div></div>"""
     body += footer()
     body += bottom_bar("", variant)
@@ -706,10 +706,11 @@ def build_variant(jobs_open, variant, jobs_done=None):
         rdir = os.path.join(root, "regions", slug)
         os.makedirs(rdir, exist_ok=True)
         cards = "".join((security_card(j, "../../") if c == SECURITY_AREA and not is_done(j) else job_card(j, "../../")) for j in sort_jobs(groups_all.get(c, [])))
+        region_done = sum(1 for j in groups_all.get(c, []) if is_done(j))
         body = header("../../", variant)
         body += f"""<div class="wrap"><a class="bc2" href="../../index.html">→ رجوع للرئيسية</a></div>
 <div class="wrap"><div class="sec"><h1>{area_icon(c)} وظائف {esc(c) if c==SECURITY_AREA else "مصانع في "+esc(c)}</h1><span class="ln"></span></div>
-<p class="avail-line"><i class="dot-live" aria-hidden="true"></i><b>{len(js)}</b> وظيفة متاحة حاليا</p></div>
+<p class="avail-line"><i class="dot-live" aria-hidden="true"></i><b>{len(js)}</b> وظيفة متاحة حاليا<span class="dot-sep">•</span><b class="n-done">{region_done}</b> مكتملة</p></div>
 <div class="wrap">{sharing_tools(js,variant,c,"regions/"+slug+"/")}</div>
 {seg_filter()}
 {segpay_filter() if slug == "10th-ramadan" else ""}
