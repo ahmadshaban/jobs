@@ -286,7 +286,9 @@ function apRows_(){const s=applicantSheet_();return s.getLastRow()<2?[]:s.getRan
 function registerApplicant_(d){
  d=d||{};const cache=CacheService.getScriptCache(),minute='ap:'+Math.floor(Date.now()/60000),count=Number(cache.get(minute)||0);if(count>=90)return {ok:false,error:'طلبات كتير دلوقتي، جرّب بعد دقيقة'};cache.put(minute,String(count+1),70);if(d.website)return {ok:false,error:'تعذر التسجيل'};
  const id=apText_(d.id,80),name=apText_(d.name,100),phone=apPhone_(d.phone),age=Number(d.age),job=apText_(d.job,160);
- if(!/^[A-Za-z0-9_-]{16,80}$/.test(id)||name.length<3||!phone||!Number.isInteger(age)||age<16||age>60||!job)return {ok:false,error:'راجع الاسم والسن ورقم الواتساب'};
+ const nameParts=name.split(/\s+/).filter(Boolean);
+ if(nameParts.length<3)return {ok:false,error:'اكتب الاسم ثلاثي: الاسم واسم الأب واللقب'};
+ if(!/^[A-Za-z0-9_-]{16,80}$/.test(id)||!phone||!Number.isInteger(age)||age<16||age>60||!job)return {ok:false,error:'راجع الاسم والسن ورقم الواتساب'};
  if(dashConfig_().config.maintenance==='true')return {ok:false,error:'التقديم متوقف مؤقتًا'};
  const now=new Date(),all=apRows_();
  const prior=all.find(r=>r[0]===id||(r[5]===phone&&r[6]===job&&(now.getTime()-new Date(r[1]).getTime())<86400000));
