@@ -283,11 +283,12 @@ function apText_(x,n){return String(x==null?'':x).replace(/[\u0000-\u001f]/g,' '
 function apSafe_(x){x=String(x==null?'':x);return /^[=+@\-]/.test(x)?"'"+x:x;}
 function apPhone_(p){p=String(p||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'');if(p.startsWith('0020'))p=p.slice(2);if(p.startsWith('20'))p='0'+p.slice(2);if(!/^01[0125]\d{8}$/.test(p))return '';return '2'+p;}
 function apRows_(){const s=applicantSheet_();return s.getLastRow()<2?[]:s.getRange(2,1,s.getLastRow()-1,AP_HEADERS.length).getDisplayValues();}
+function apNameParts_(n){const w=String(n||'').trim().replace(/\s+/g,' ').split(' ').filter(Boolean),out=[];for(let i=0;i<w.length;i++){if(i+1<w.length&&/^(?:عبد|أبو|ابو|أم|ام)$/.test(w[i])){out.push(w[i]+' '+w[i+1]);i++}else out.push(w[i])}return out}
 function registerApplicant_(d){
  d=d||{};const cache=CacheService.getScriptCache(),minute='ap:'+Math.floor(Date.now()/60000),count=Number(cache.get(minute)||0);if(count>=90)return {ok:false,error:'طلبات كتير دلوقتي، جرّب بعد دقيقة'};cache.put(minute,String(count+1),70);if(d.website)return {ok:false,error:'تعذر التسجيل'};
  const id=apText_(d.id,80),name=apText_(d.name,100),phone=apPhone_(d.phone),age=Number(d.age),job=apText_(d.job,160);
- const nameParts=name.split(/\s+/).filter(Boolean);
- if(nameParts.length<3)return {ok:false,error:'اكتب الاسم ثلاثي: الاسم واسم الأب واللقب'};
+ const nameParts=apNameParts_(name);
+ if(nameParts.length<3)return {ok:false,error:'اكتب الاسم الثلاثي: الاسم واسم الأب واللقب'};
  if(!/^[A-Za-z0-9_-]{16,80}$/.test(id)||!phone||!Number.isInteger(age)||age<16||age>60||!job)return {ok:false,error:'راجع الاسم والسن ورقم الواتساب'};
  if(dashConfig_().config.maintenance==='true')return {ok:false,error:'التقديم متوقف مؤقتًا'};
  const now=new Date(),all=apRows_();
