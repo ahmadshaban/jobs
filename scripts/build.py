@@ -376,7 +376,7 @@ def layout(title, desc, body, prefix, variant, canonical, json_ld=None, noindex=
 {vc}
 {configured(body)}
 <script>window.JG_CONFIG={json.dumps(({k:v for k,v in DASH_CONFIG.items() if k not in ['whatsapp','followup_template','consent_text','save_failure']} if variant=='cc' else {k:v for k,v in DASH_CONFIG.items() if k not in ['consent_text','save_failure']}),ensure_ascii=False).replace(chr(60),chr(92)+'u003c')};</script>
-<script src="{prefix}app.js?v=20261231a" defer></script>
+<script src="{prefix}app.js?v=20261231b" defer></script>
 {share_script}
 {legacy_script}
 <script src="{prefix}pwa.js?v=20261219a" defer></script>
@@ -816,7 +816,7 @@ def build_apply_page(j, root, prefix_depth="../../"):
     body += f"""<div class="wrap"><div class="apply-panel" id="apply">
 <h2>📝 بياناتك</h2>
 {limits_html}
-<div class="field"><label for="f_n">👤 اسمك الثلاثي<em class="req">*</em></label><div class="err" id="e_n"></div><input id="f_n" autocomplete="name" placeholder="مثال: محمد أحمد علي"><small class="hint">اكتب الاسم الثلاثي زي البطاقة: الاسم واسم الأب واللقب</small></div>
+<div class="field"><label for="f_n">👤 اسمك ثلاثي<em class="req">*</em></label><div class="err" id="e_n"></div><input id="f_n" autocomplete="name" placeholder="مثال: محمد أحمد علي"><small class="hint">اكتب اسمك ثلاثي زي البطاقة</small></div>
 <div class="field"><label for="f_a">🔢 سنك<em class="req">*</em></label><div class="err" id="e_a"></div><input id="f_a" inputmode="numeric" maxlength="2" placeholder="مثال: 25"><small class="hint">{age_hint2}</small></div>
 <div class="field"><label for="f_t">📲 رقم الواتساب<em class="req">*</em></label><div class="err" id="e_t"></div><input id="f_t" type="tel" inputmode="tel" maxlength="15" placeholder="01XXXXXXXXX"><small class="hint">اكتب رقم فيه واتساب</small><small class="hint privacy-hint">🔒 رقمك هيستخدم للتواصل بخصوص الوظيفة بس، ومش هيتشارك مع حد</small></div>
 
@@ -909,7 +909,7 @@ def build_job_page(j, root, variant, noindex):
 <h2>💬 قدّم على الوظيفة دي</h2>
 <div class="sub">⏰ التقديم واستلام الشغل في نفس اليوم</div>
 {limits_html}
-<div class="field"><label for="f_n">👤 اسمك الثلاثي<em class="req">*</em></label><input id="f_n" autocomplete="name" placeholder="مثال: محمد أحمد علي"><small class="hint">اكتب الاسم الثلاثي زي البطاقة: الاسم واسم الأب واللقب</small></div>
+<div class="field"><label for="f_n">👤 اسمك ثلاثي<em class="req">*</em></label><input id="f_n" autocomplete="name" placeholder="مثال: محمد أحمد علي"><small class="hint">اكتب اسمك ثلاثي زي البطاقة</small></div>
 <div class="err" id="e_n"></div>
 <div class="field"><label for="f_a">🔢 سنك<em class="req">*</em></label><input id="f_a" inputmode="numeric" maxlength="2" placeholder="مثال: 25"><small class="hint">{age_hint}</small></div>
 <div class="err" id="e_a"></div>
@@ -1166,7 +1166,7 @@ if(btn){
   return ""}
 
  function nameParts(n){var w=String(n||"").trim().replace(/\s+/g," ").split(" ").filter(function(x){return x.length>0});var out=[];for(var i=0;i<w.length;i++){if(i+1<w.length&&/^(?:عبد|أبو|ابو|أم|ام)$/.test(w[i])){out.push(w[i]+" "+w[i+1]);i++}else{out.push(w[i])}}return out}
- function nameError(){var n=en.value.trim().replace(/\s+/g," ");if(nameParts(n).length<3)return cfg("name_invalid3","اكتب الاسم الثلاثي: الاسم واسم الأب واللقب");return nameMismatch(n,btn.getAttribute("data-gender"),"المصنع ده")}
+ function nameError(){var n=en.value.trim().replace(/\s+/g," ");if(nameParts(n).length<3)return cfg("name_invalid3","اكتب الاسم ثلاثي");return nameMismatch(n,btn.getAttribute("data-gender"),"المصنع ده")}
  function showField(i,id,m){setErr(id,m);i.classList.toggle("bad",!!m);i.setAttribute("aria-invalid",m?"true":"false")}
  en.addEventListener("input",function(){showField(en,"e_n",nameError())});en.addEventListener("blur",function(){showField(en,"e_n",nameError())});
  et.addEventListener("input",function(){var t=dg(et.value).replace(/[\s-]/g,"");showField(et,"e_t",EG.test(t)?"":cfg("phone_invalid","الرقم ناقص، اكتب رقم واتساب مصري صحيح"))});
