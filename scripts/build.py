@@ -816,7 +816,7 @@ def build_apply_page(j, root, prefix_depth="../../"):
     body += f"""<div class="wrap"><div class="apply-panel" id="apply">
 <h2>📝 بياناتك</h2>
 {limits_html}
-<div class="field"><label for="f_n">👤 اسمك<em class="req">*</em></label><div class="err" id="e_n"></div><input id="f_n" autocomplete="name" placeholder="مثال: محمد أحمد"><small class="hint">اكتب اسمك الأول واسم عيلتك زي البطاقة</small></div>
+<div class="field"><label for="f_n">👤 اسمك ثلاثي<em class="req">*</em></label><div class="err" id="e_n"></div><input id="f_n" autocomplete="name" placeholder="مثال: محمد أحمد علي"><small class="hint">اكتب الاسم ثلاثي زي البطاقة: الاسم واسم الأب واللقب</small></div>
 <div class="field"><label for="f_a">🔢 سنك<em class="req">*</em></label><div class="err" id="e_a"></div><input id="f_a" inputmode="numeric" maxlength="2" placeholder="مثال: 25"><small class="hint">{age_hint2}</small></div>
 <div class="field"><label for="f_t">📲 رقم الواتساب<em class="req">*</em></label><div class="err" id="e_t"></div><input id="f_t" type="tel" inputmode="tel" maxlength="15" placeholder="01XXXXXXXXX"><small class="hint">اكتب رقم فيه واتساب</small><small class="hint privacy-hint">🔒 رقمك هيستخدم للتواصل بخصوص الوظيفة بس، ومش هيتشارك مع حد</small></div>
 
@@ -1165,7 +1165,7 @@ if(btn){
   if(a>max)return tpl(cfg("age_above","سنك أكبر من المطلوب، أكبر سن للتقديم {max} سنة"),{min:min,max:max});
   return ""}
 
- function nameError(){var n=en.value.trim().replace(/\s+/g," ");if(n.split(" ").filter(function(w){return w.length>=2}).length<2)return cfg("name_invalid2","اكتب اسمك الأول واسم عيلتك");return nameMismatch(n,btn.getAttribute("data-gender"),"المصنع ده")}
+ function nameError(){var n=en.value.trim().replace(/\s+/g," ");var parts=n.split(" ").filter(function(w){return w.length>0});if(parts.length<3)return cfg("name_invalid3","اكتب الاسم ثلاثي: الاسم واسم الأب واللقب");return nameMismatch(n,btn.getAttribute("data-gender"),"المصنع ده")}
  function showField(i,id,m){setErr(id,m);i.classList.toggle("bad",!!m);i.setAttribute("aria-invalid",m?"true":"false")}
  en.addEventListener("input",function(){showField(en,"e_n",nameError())});en.addEventListener("blur",function(){showField(en,"e_n",nameError())});
  et.addEventListener("input",function(){var t=dg(et.value).replace(/[\s-]/g,"");showField(et,"e_t",EG.test(t)?"":cfg("phone_invalid","الرقم ناقص، اكتب رقم واتساب مصري صحيح"))});
