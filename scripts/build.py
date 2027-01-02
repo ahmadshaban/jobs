@@ -110,13 +110,14 @@ OFFICE_SIGNATURES = {
 }
 
 def office_signature_html(j, prefix):
-    """شعار المكتب آخر صفحة الوظيفة: تحت بيانات مسؤول التواصل وفوق سطر الفوتر."""
+    """شعار المكتب آخر صفحة الوظيفة: تحت بيانات مسؤول التواصل وفوق سطر الفوتر —
+    صغير وعلى يمين عمود المحتوى، توقيع هادي مش بانر."""
     logo = OFFICE_SIGNATURES.get((city_base(j), str(j.get("المصنع") or "").strip()))
     if not logo:
         return ""
-    return ('<div class="wrap"><div class="office-signature" style="text-align:center;margin:26px 0 2px">'
-            '<img src="' + prefix + logo + '" alt="Makkah" width="80" height="52" '
-            'style="width:80px;height:auto;display:inline-block" loading="lazy" decoding="async">'
+    return ('<div class="wrap"><div class="office-signature" style="text-align:right;padding-right:6px;margin:22px 0 2px">'
+            '<img src="' + prefix + logo + '" alt="Makkah" width="44" height="29" '
+            'style="width:44px;height:auto;display:inline-block" loading="lazy" decoding="async">'
             '</div></div>')
 
 def city_base(j):
