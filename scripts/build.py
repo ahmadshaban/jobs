@@ -98,6 +98,27 @@ def office_mark_html(j, extra=""):
     svg = office_mark(j)
     return f'<div class="card-mark{extra}">{svg}</div>' if svg else ""
 
+# شعار المكتب في آخر صفحة الوظيفة (طلب أحمد 2027-01-02): شعار بس، من غير كابشن
+# ومن غير لينك، لصفحات وظايف المكتب ده بس. المفتاح (المنطقة، المصنع).
+# لإضافة مكتب تاني: حط ملف الشعار في مجلد site/ وزوّد سطور وظايفه هنا.
+OFFICE_SIGNATURES = {
+    ("السادات", "مصنع الشيبسي"): "office-mark-makkah.png",
+    ("السادات", "مصنع البسكوت"): "office-mark-makkah.png",
+    ("السادات", "مصنع الصلصة"): "office-mark-makkah.png",
+    ("السادات", "مصنع البلاستيك"): "office-mark-makkah.png",
+    ("السادات", "مصنع الفراولة"): "office-mark-makkah.png",
+}
+
+def office_signature_html(j, prefix):
+    """شعار المكتب آخر صفحة الوظيفة: تحت بيانات مسؤول التواصل وفوق سطر الفوتر."""
+    logo = OFFICE_SIGNATURES.get((city_base(j), str(j.get("المصنع") or "").strip()))
+    if not logo:
+        return ""
+    return ('<div class="wrap"><div class="office-signature" style="text-align:center;margin:26px 0 2px">'
+            '<img src="' + prefix + logo + '" alt="Makkah" width="80" height="52" '
+            'style="width:80px;height:auto;display:inline-block" loading="lazy" decoding="async">'
+            '</div></div>')
+
 def city_base(j):
     c = city_name(j)
     import data
@@ -936,6 +957,8 @@ def build_job_page(j, root, variant, noindex):
     else:
         tool='<div class="wrap">'+sharing_tools([j],variant,jtitle(j))+'</div>'
     body=body.replace('</header>','</header>'+tool,1)
+    if variant == "main":
+        body += office_signature_html(j, prefix)
     body += footer()
     body += bottom_bar(prefix, variant, job=j)
 
@@ -969,6 +992,10 @@ def write_static_files():
     src_css = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site", "style.css")
     shutil.copy(src_css, os.path.join(OUT, "style.css"))
     shutil.copy(os.path.join(os.path.dirname(src_css),"menu.css"),os.path.join(OUT,"menu.css"))
+    for _logo in sorted(set(OFFICE_SIGNATURES.values())):
+        _src_logo = os.path.join(os.path.dirname(src_css), _logo)
+        if os.path.exists(_src_logo):
+            shutil.copy(_src_logo, os.path.join(OUT, _logo))
     shutil.copy(os.path.join(os.path.dirname(src_css),"google3dba52bcd6a98ef7.html"),os.path.join(OUT,"google3dba52bcd6a98ef7.html"))
     with open(os.path.join(OUT,"style.css"),"a",encoding="utf-8") as f:
         f.write("\n:root{--brand:"+DASH_CONFIG.get('brand_color','#0E5A40')+"}body{font-family:'"+DASH_CONFIG.get('font_family','Tajawal')+"',sans-serif;font-size:"+DASH_CONFIG.get('font_size','14')+"px}\n")
