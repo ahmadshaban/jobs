@@ -111,11 +111,11 @@ OFFICE_SIGNATURES = {
 
 def office_signature_html(j, prefix):
     """شعار المكتب آخر صفحة الوظيفة: تحت بيانات مسؤول التواصل وفوق سطر الفوتر —
-    صغير وعلى يمين عمود المحتوى، توقيع هادي مش بانر."""
+    صغير وعلى شمال عمود المحتوى وآخر حاجة في الصفحة، توقيع هادي مش بانر."""
     logo = OFFICE_SIGNATURES.get((city_base(j), str(j.get("المصنع") or "").strip()))
     if not logo:
         return ""
-    return ('<div class="wrap"><div class="office-signature" style="text-align:right;padding-right:6px;margin:22px 0 2px">'
+    return ('<div class="wrap"><div class="office-signature" style="text-align:left;padding-left:6px;margin:10px 0 0">'
             '<img src="' + prefix + logo + '" alt="Makkah" width="44" height="29" '
             'style="width:44px;height:auto;display:inline-block" loading="lazy" decoding="async">'
             '</div></div>')
@@ -958,9 +958,9 @@ def build_job_page(j, root, variant, noindex):
     else:
         tool='<div class="wrap">'+sharing_tools([j],variant,jtitle(j))+'</div>'
     body=body.replace('</header>','</header>'+tool,1)
+    body += footer()
     if variant == "main":
         body += office_signature_html(j, prefix)
-    body += footer()
     body += bottom_bar(prefix, variant, job=j)
 
     sal_val, sal_unit = salary_schema(j)
